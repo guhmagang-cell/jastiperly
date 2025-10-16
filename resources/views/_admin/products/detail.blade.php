@@ -1,16 +1,501 @@
-@extends('_admin.layout')
+@extends('layout.layout')
 
 @section('content')
+<style>
+    /* 🎨 Tema Warna Dashboard */
+    :root {
+        --primary-blue: #1A56DB;
+        --dark-blue: #0F3460;
+        --light-bg: #F4F7FC;
+        --text-gray: #6B7280;
+        --card-radius: 1rem;
+        --success: #10B981;
+        --warning: #F59E0B;
+        --danger: #EF4444;
+        --info: #3B82F6;
+        --purple: #8B5CF6;
+    }
+
+    body {
+        background-color: var(--light-bg);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Main Container */
+    .product-detail-container {
+        padding: 1.5rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Header Card */
+    .detail-header-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        background: white;
+        position: relative;
+    }
+
+    .detail-header-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 8px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--purple));
+    }
+
+    .detail-header-card .card-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+        color: white;
+        border: none;
+        padding: 1.75rem 2rem;
+        position: relative;
+    }
+
+    .detail-header-card .card-header::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 150px;
+        height: 150px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        transform: translate(50%, -50%);
+    }
+
+    .detail-header-card h2 {
+        font-weight: 700;
+        font-size: 1.75rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .detail-header-card p {
+        opacity: 0.85;
+        margin-bottom: 0;
+    }
+
+    .detail-header-card .btn {
+        border-radius: 8px;
+        padding: 0.5rem 1.25rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .detail-header-card .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Product Overview */
+    .product-overview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2.5rem;
+        padding: 2rem;
+    }
+
+    .product-image-container {
+        flex: 0 0 250px;
+        position: relative;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 250px;
+        border-radius: 16px;
+        object-fit: cover;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        transition: all 0.4s ease;
+        border: 4px solid white;
+    }
+
+    .product-image:hover {
+        transform: scale(1.03);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .product-image-placeholder {
+        width: 100%;
+        height: 250px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        border: 4px solid white;
+        transition: all 0.3s ease;
+    }
+
+    .product-image-placeholder:hover {
+        background: linear-gradient(135deg, #e9ecef, #dee2e6);
+    }
+
+    .product-image-placeholder i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        color: var(--primary-blue);
+        opacity: 0.7;
+    }
+
+    .product-image-placeholder span {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .product-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-title-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .product-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: #212529;
+        margin-bottom: 0.75rem;
+        line-height: 1.2;
+    }
+
+    .product-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .product-id, .product-category {
+        display: inline-flex;
+        align-items: center;
+        color: #6c757d;
+        font-size: 0.95rem;
+        background: #f8f9fa;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        transition: all 0.2s ease;
+    }
+
+    .product-id:hover, .product-category:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .product-status {
+        margin-bottom: 1.75rem;
+    }
+
+    .product-status .badge {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: 30px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-price {
+        display: flex;
+        align-items: center;
+        margin-bottom: 2.5rem;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, rgba(26, 86, 219, 0.1), rgba(139, 92, 246, 0.1));
+        border-radius: 12px;
+        border-left: 4px solid var(--primary-blue);
+    }
+
+    .price-label {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-right: 0.75rem;
+        font-weight: 600;
+    }
+
+    .price-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-blue);
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .product-actions .btn {
+        border-radius: 10px;
+        padding: 0.65rem 1.25rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-actions .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Detail Tabs Card */
+    .detail-tabs-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        background: white;
+    }
+
+    .detail-tabs-card .card-header {
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        padding: 0;
+    }
+
+    .nav-tabs {
+        border-bottom: none;
+    }
+
+    .nav-tabs .nav-link {
+        border: none;
+        color: #6c757d;
+        font-weight: 600;
+        padding: 1.25rem 1.5rem;
+        border-radius: 0;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .nav-tabs .nav-link:hover {
+        color: var(--primary-blue);
+        background: rgba(26, 86, 219, 0.05);
+    }
+
+    .nav-tabs .nav-link.active {
+        color: var(--primary-blue);
+        background: white;
+    }
+
+    .nav-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--primary-blue);
+    }
+
+    /* Info Section */
+    .info-section {
+        padding: 1.5rem 0;
+    }
+
+    .info-row {
+        display: flex;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid #f1f3f4;
+        transition: all 0.2s ease;
+    }
+
+    .info-row:hover {
+        background: rgba(26, 86, 219, 0.02);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        flex: 0 0 220px;
+        font-weight: 700;
+        color: #495057;
+        display: flex;
+        align-items: center;
+        font-size: 0.95rem;
+    }
+
+    .info-value {
+        flex: 1;
+        color: #212529;
+        font-weight: 500;
+    }
+
+    .price-tag {
+        font-weight: 700;
+        color: var(--primary-blue);
+        font-size: 1.1rem;
+    }
+
+    /* Table Styles */
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        border-bottom: 2px solid #dee2e6;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        color: var(--dark-blue);
+        padding: 1rem;
+    }
+
+    .table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(26, 86, 219, 0.05);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
+    .transaction-id {
+        font-weight: 700;
+        color: #495057;
+    }
+
+    .buyer-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-blue), var(--purple));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.75rem;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 1rem;
+        color: #6c757d;
+        background: #f8f9fa;
+        border-radius: 12px;
+        margin: 1rem 0;
+    }
+
+    .empty-state i {
+        color: var(--primary-blue);
+        opacity: 0.7;
+    }
+
+    .empty-state h4 {
+        color: #495057;
+        font-weight: 700;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(26, 86, 219, 0.4);
+        }
+        70% {
+            box-shadow: 0 0 0 10px rgba(26, 86, 219, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(26, 86, 219, 0);
+        }
+    }
+    
+    .animate-fade-in {
+        animation: fadeIn 0.6s ease-out forwards;
+    }
+    
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+
+    /* Toast Notification */
+    .toast {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .toast-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--purple));
+        color: white;
+        border-bottom: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .product-overview {
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+        
+        .product-image-container {
+            flex: 0 0 auto;
+            align-self: center;
+        }
+        
+        .product-title {
+            font-size: 1.75rem;
+        }
+        
+        .info-label {
+            flex: 0 0 150px;
+        }
+        
+        .product-actions {
+            justify-content: center;
+        }
+        
+        .nav-tabs .nav-link {
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
 <div class="product-detail-container">
     <!-- Header Card -->
     <div class="card detail-header-card animate-fade-in">
-        <div class="card-header bg-primary text-white">
+        <div class="card-header">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2 class="mb-1"><i class="bi bi-box-seam me-2"></i>Detail Produk</h2>
+                    <h2><i class="bi bi-box-seam me-2"></i>Detail Produk</h2>
                     <p class="mb-0 opacity-75">Informasi lengkap mengenai produk</p>
                 </div>
-                <a href="{{ route('admin.products') }}" class="btn btn-light text-primary">
+                <a href="{{ route('admin.products') }}" class="btn btn-light">
                     <i class="bi bi-arrow-left me-2"></i> Kembali
                 </a>
             </div>
@@ -39,7 +524,7 @@
                         
                         <div class="product-status">
                             @if($product->approval == 'pending')
-                                <span class="badge bg-warning text-dark">
+                                <span class="badge bg-warning text-dark animate-pulse">
                                     <i class="bi bi-hourglass-split me-1"></i> Belum disetujui
                                 </span>
                             @elseif($product->approval == 'approved')
@@ -88,7 +573,7 @@
     
     <!-- Product Information Tabs -->
     <div class="card detail-tabs-card animate-fade-in" style="animation-delay: 0.2s">
-        <div class="card-header border-bottom">
+        <div class="card-header">
             <ul class="nav nav-tabs card-header-tabs" id="productDetailTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">
@@ -245,7 +730,7 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="buyer-avatar">
-                                                <i class="bi bi-person-circle"></i>
+                                                {{ strtoupper(substr($transaction->buyer->name, 0, 1)) }}
                                             </div>
                                             <div>{{ $transaction->buyer->name }}</div>
                                         </div>
@@ -298,245 +783,6 @@
         </div>
     </div>
 </div>
-@endsection
-
-@section('styles')
-<style>
-    /* Main Container */
-    .product-detail-container {
-        padding: 1.5rem;
-        background-color: #f8f9fa;
-        min-height: 100vh;
-    }
-    
-    /* Cards */
-    .detail-header-card, .detail-tabs-card {
-        border: none;
-        border-radius: 12px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        margin-bottom: 1.5rem;
-        overflow: hidden;
-        transition: all 0.3s ease;
-    }
-    
-    .detail-header-card:hover, .detail-tabs-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-    }
-    
-    /* Product Overview */
-    .product-overview {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2rem;
-        padding: 1.5rem 0;
-    }
-    
-    .product-image-container {
-        flex: 0 0 200px;
-    }
-    
-    .product-image {
-        width: 100%;
-        height: 200px;
-        border-radius: 12px;
-        object-fit: cover;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-        transition: all 0.3s ease;
-    }
-    
-    .product-image:hover {
-        transform: scale(1.03);
-    }
-    
-    .product-image-placeholder {
-        width: 100%;
-        height: 200px;
-        border-radius: 12px;
-        background-color: #e9ecef;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: #6c757d;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
-    }
-    
-    .product-image-placeholder:hover {
-        background-color: #dee2e6;
-    }
-    
-    .product-image-placeholder i {
-        font-size: 3rem;
-        margin-bottom: 0.5rem;
-    }
-    
-    .product-image-placeholder span {
-        font-size: 0.9rem;
-        font-weight: 500;
-    }
-    
-    .product-info {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
-    
-    .product-title-section {
-        margin-bottom: 1.5rem;
-    }
-    
-    .product-title {
-        font-size: 2rem;
-        font-weight: 700;
-        color: #212529;
-        margin-bottom: 0.5rem;
-    }
-    
-    .product-meta {
-        display: flex;
-        gap: 1.5rem;
-        margin-bottom: 1rem;
-    }
-    
-    .product-id, .product-category {
-        display: inline-flex;
-        align-items: center;
-        color: #6c757d;
-        font-size: 0.95rem;
-    }
-    
-    .product-status {
-        margin-bottom: 1.5rem;
-    }
-    
-    .product-price {
-        display: flex;
-        align-items: center;
-        margin-bottom: 2rem;
-    }
-    
-    .price-label {
-        font-size: 1.1rem;
-        color: #6c757d;
-        margin-right: 0.75rem;
-    }
-    
-    .price-value {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #0d6efd;
-    }
-    
-    .product-actions {
-        display: flex;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-    }
-    
-    /* Info Section */
-    .info-section {
-        padding: 1rem 0;
-    }
-    
-    .info-row {
-        display: flex;
-        padding: 1rem 0;
-        border-bottom: 1px solid #f1f3f4;
-    }
-    
-    .info-row:last-child {
-        border-bottom: none;
-    }
-    
-    .info-label {
-        flex: 0 0 200px;
-        font-weight: 600;
-        color: #495057;
-        display: flex;
-        align-items: center;
-    }
-    
-    .info-value {
-        flex: 1;
-        color: #212529;
-    }
-    
-    .price-tag {
-        font-weight: 600;
-        color: #0d6efd;
-    }
-    
-    /* Table Styles */
-    .table-hover tbody tr:hover {
-        background-color: rgba(13, 110, 253, 0.05);
-    }
-    
-    .transaction-id {
-        font-weight: 600;
-        color: #495057;
-    }
-    
-    .buyer-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background-color: #e9ecef;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 0.75rem;
-        color: #6c757d;
-    }
-    
-    /* Empty State */
-    .empty-state {
-        text-align: center;
-        padding: 3rem 1rem;
-        color: #6c757d;
-    }
-    
-    /* Animations */
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    
-    .animate-fade-in {
-        animation: fadeIn 0.6s ease-out forwards;
-    }
-    
-    /* Responsive */
-    @media (max-width: 768px) {
-        .product-overview {
-            flex-direction: column;
-        }
-        
-        .product-image-container {
-            flex: 0 0 auto;
-            align-self: center;
-        }
-        
-        .product-title {
-            font-size: 1.5rem;
-        }
-        
-        .info-label {
-            flex: 0 0 150px;
-        }
-        
-        .product-actions {
-            justify-content: center;
-        }
-    }
-</style>
 @endsection
 
 @push('scripts')

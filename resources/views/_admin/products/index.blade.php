@@ -24,8 +24,82 @@
         background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
         color: #fff;
         border-radius: var(--card-radius);
-        padding: 1.5rem 2rem;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        padding: 2rem 2.5rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        z-index: 1;
+    }
+
+    .page-header::after {
+        content: '';
+        position: absolute;
+        bottom: -70px;
+        left: -70px;
+        width: 250px;
+        height: 250px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        z-index: 1;
+    }
+
+    .page-header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.5px;
+    }
+
+    .page-header p {
+        opacity: 0.85;
+        margin-bottom: 0;
+        font-size: 1.05rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .header-btn {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        border-radius: 8px;
+        padding: 0.6rem 1.2rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn i {
+        margin-right: 0.5rem;
+        font-size: 1.1rem;
     }
 
     .btn-outline-primary {
@@ -337,24 +411,26 @@
     <!-- 🔷 HEADER -->
     <div class="row mb-4">
         <div class="col-12">
-            <div class="page-header d-flex justify-content-between align-items-center">
-                <div>
-                    <h1 class="h3 mb-0">
-                        @if(request('status') == 'request')
-                            Manajemen Produk
-                        @else
-                            Manajemen Produk
-                        @endif
-                    </h1>
-                    <p class="mb-0 opacity-75">Kelola produk dengan mudah dan efisien</p>
-                </div>
-                <div>
-                    <button class="btn btn-light text-dark d-flex align-items-center me-2" data-bs-toggle="modal" data-bs-target="#addProductModal">
-                        <i class="bi bi-plus-circle me-2"></i> Tambah Produk
-                    </button>
-                    <button class="btn btn-light text-dark d-flex align-items-center">
-                        <i class="bi bi-download me-2"></i> Unduh Data
-                    </button>
+            <div class="page-header">
+                <div class="page-header-content d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h3 mb-0">
+                            @if(request('status') == 'request')
+                                <i class="bi bi-clock-history me-2"></i> Manajemen Request Produk
+                            @else
+                                <i class="bi bi-box-seam me-2"></i> Manajemen Produk
+                            @endif
+                        </h1>
+                        <p class="mb-0 opacity-75">Kelola produk dengan mudah dan efisien</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="header-btn" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                            <i class="bi bi-plus-circle"></i> Tambah Produk
+                        </button>
+                        <button class="header-btn">
+                            <i class="bi bi-download"></i> Unduh Data
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
