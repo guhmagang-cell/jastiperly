@@ -175,6 +175,8 @@ Route::middleware(['auth', 'role:superadmin'])
 
     // Users
     Route::get('/users', [SuperadminDashboardController::class, 'index2'])->name('users.index');
+    Route::get('/users/create', [SuperadminDashboardController::class, 'usersCreate'])->name('users.create');
+    Route::post('/users', [SuperadminDashboardController::class, 'usersStore'])->name('users.store'); // Tambahkan ini
     Route::get('/users/export', [SuperadminDashboardController::class, 'usersExport'])->name('users.export');
     Route::get('/users/{user}', [SuperadminDashboardController::class, 'usersShow'])->name('users.show');
     Route::get('/users/{user}/edit', [SuperadminDashboardController::class, 'usersEdit'])->name('users.edit');

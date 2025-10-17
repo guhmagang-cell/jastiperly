@@ -8,7 +8,7 @@
 <div class="card h-100 shadow-sm rounded-3 animate-fade-in">
     <div class="card-body">
 
-        <!-- Tabs Role + Export -->
+        <!-- Tabs Role + Export + Tambah Pengguna -->
         <div class="d-flex justify-content-between align-items-center mb-3">
             <ul class="nav nav-pills">
                 <li class="nav-item">
@@ -37,11 +37,18 @@
                 </li>
             </ul>
 
-            <a href="{{ route('superadmin.users.export', ['role' => $role]) }}" 
-                class="btn btn-warning btn-sm d-inline-flex align-items-center gap-2 shadow-sm rounded-2 px-3 py-2">
-                <iconify-icon icon="mdi:download-circle-outline" width="18" height="18"></iconify-icon>
-                <span class="fw-semibold">Unduh Data</span>
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('superadmin.users.create', ['role' => $role]) }}" 
+                    class="btn btn-success btn-sm d-inline-flex align-items-center gap-2 shadow-sm rounded-2 px-3 py-2">
+                    <iconify-icon icon="mdi:plus-circle-outline" width="18" height="18"></iconify-icon>
+                    <span class="fw-semibold">Tambah Pengguna</span>
+                </a>
+                <a href="{{ route('superadmin.users.export', ['role' => $role]) }}" 
+                    class="btn btn-warning btn-sm d-inline-flex align-items-center gap-2 shadow-sm rounded-2 px-3 py-2">
+                    <iconify-icon icon="mdi:download-circle-outline" width="18" height="18"></iconify-icon>
+                    <span class="fw-semibold">Unduh Data</span>
+                </a>
+            </div>
         </div>
 
         <!-- Table -->

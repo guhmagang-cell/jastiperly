@@ -4,7 +4,7 @@
             <p class="mb-0">© 2025 Jastiperly. All Rights Reserved.</p>
         </div>
         <div class="col-auto">
-            <p class="mb-0">Made by <span class="text-primary-600">unknown</span></p>
+            <p class="mb-0">Made by <span class="text-primary-600">Seven.INC</span></p>
         </div>
     </div>
 </footer>
