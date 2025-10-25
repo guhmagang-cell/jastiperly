@@ -2,63 +2,79 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\AuthenticationController;
+use Illuminate\Http\Request;
+
+// Global Controllers
+use App\Http\Controllers\{
+    AuthenticationController,
+    HomeController,
+    AiapplicationController,
+    ChartController,
+    ComponentpageController,
+    DashboardController,
+    FormsController,
+    InvoiceController,
+    SettingsController,
+    TableController,
+    UsersController,
+    BlogController,
+    RoleandaccessController,
+    CryptocurrencyController,
+};
+
+// Auth Controllers
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\AiapplicationController;
-use App\Http\Controllers\ChartController;
-use App\Http\Controllers\ComponentpageController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FormsController;
-use App\Http\Controllers\InvoiceController;
-use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\TableController;
-use App\Http\Controllers\UsersController;
-use App\Http\Controllers\BlogController;
-use App\Http\Controllers\RoleandaccessController;
-use App\Http\Controllers\CryptocurrencyController;
-use App\Http\Controllers\_admin\AdminDashboardController;
-use App\Http\Controllers\_finance\FinanceDashboardController;
+
+// ADMIN (Controller sudah dipisah per fitur)
+use App\Http\Controllers\_admin\{
+    DashboardController as AdminDashboardController,
+    TransactionController as AdminTransactionController,
+    UserController as AdminUserController,
+    ProductController as AdminProductController,
+    SettingController as AdminSettingController,
+};
+
+// FINANCE
+use App\Http\Controllers\_finance\{
+    DashboardController as FinanceDashboardController,
+    TransactionController as FinanceTransactionController,
+    CommissionController,
+    PenitipController,
+    RefundController,
+    PengaturanController,
+};
+
+// SUPERADMIN
 use App\Http\Controllers\_superadmin\SuperadminDashboardController;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
 */
 
-// ------------------- AUTHENTICATION (Breeze + Custom) -------------------
+// ------------------- AUTHENTICATION -------------------
 Route::get('/login', [AuthenticatedSessionController::class, 'signIn'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'login']);
 Route::post('/logout', [AuthenticatedSessionController::class, 'logout'])->name('logout');
 Route::get('/register', [AuthenticatedSessionController::class, 'signUp']);
 
-// Custom logout route
+// Custom logout
 Route::get('/logoutnih', function () {
     Auth::logout();
-    
     request()->session()->invalidate();
     request()->session()->regenerateToken();
-    
     return redirect('/login');
 });
 
-// ===========================space for landing page============================
+// =========================== Landing Page ==============================
 Route::get('/', function () {
     return redirect('/login');
 });
 
-// Dashboard default (redirect sesuai role)
+// Redirect dashboard sesuai role
 Route::get('/dashboard', function () {
-    // Menggunakan Auth::user() sebagai alternatif
     $user = Auth::user();
-    
     return match ($user->role) {
         'admin' => redirect('/admin/dashboard'),
         'finance' => redirect('/finance/dashboard'),
@@ -67,158 +83,196 @@ Route::get('/dashboard', function () {
     };
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// Profile (Breeze)
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update1');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
 require __DIR__.'/auth.php';
-// =================================================================================================================
-// =========================== ADMIN ROUTES ===========================
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(function () {
+
+// ======================================================================
+// --------------------------- ADMIN ROUTES -----------------------------
+Route::middleware(['auth', 'verified', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
     // Dashboard
     Route::get('/', [AdminDashboardController::class, 'index'])->name('index');
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Transaksi
-    Route::get('/transaksi', [AdminDashboardController::class, 'transactions'])->name('transaksi.index');
-    Route::get('/transaksi/{id}', [AdminDashboardController::class, 'transaksiDetail'])->name('transaksi.detail');
-    Route::get('/transaksi/{id}/edit', [AdminDashboardController::class, 'transaksiEdit'])->name('transaksi.edit');
-    Route::put('/transaksi/{id}', [AdminDashboardController::class, 'transaksiUpdate'])->name('transaksi.update');
-    Route::post('/transaksi/{id}/approve', [AdminDashboardController::class, 'transaksiApprove'])->name('transaksi.approve');
-    Route::post('/transaksi/{id}/reject', [AdminDashboardController::class, 'transaksiReject'])->name('transaksi.reject');
+    Route::prefix('transaksi')->name('transaksi.')->group(function () {
+        Route::get('/', [AdminTransactionController::class, 'index'])->name('index');
+        Route::get('/{id}', [AdminTransactionController::class, 'show'])->name('detail');
+        Route::get('/{id}/edit', [AdminTransactionController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [AdminTransactionController::class, 'update'])->name('update');
+        Route::post('/{id}/approve', [AdminTransactionController::class, 'approve'])->name('approve');
+        Route::post('/{id}/reject', [AdminTransactionController::class, 'reject'])->name('reject');
+    });
 
     // Users
-    Route::get('/users', [AdminDashboardController::class, 'users'])->name('users');
-    Route::get('/users/{id}', [AdminDashboardController::class, 'userDetail'])->name('users.detail');
-    Route::get('/users/{id}/edit', [AdminDashboardController::class, 'userEdit'])->name('users.edit');
-    Route::put('/users/{id}', [AdminDashboardController::class, 'userUpdate'])->name('users.update');
-    Route::post('/users/{id}/deactivate', [AdminDashboardController::class, 'userDeactivate'])->name('users.deactivate');
-    Route::post('/users/{id}/verify', [AdminDashboardController::class, 'userVerify'])->name('users.verify');
-    Route::post('/users/{id}/unverify', [AdminDashboardController::class, 'userUnverify'])->name('users.unverify');
-    Route::delete('/users/{id}', [AdminDashboardController::class, 'userDestroy'])->name('users.destroy');
+    Route::prefix('users')->name('users.')->group(function () {
+        Route::get('/', [AdminUserController::class, 'index'])->name('index');
+        Route::get('/{id}', [AdminUserController::class, 'show'])->name('detail');
+        Route::get('/{id}/edit', [AdminUserController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [AdminUserController::class, 'update'])->name('update');
+        Route::post('/{id}/deactivate', [AdminUserController::class, 'deactivate'])->name('deactivate');
+        Route::post('/{id}/verify', [AdminUserController::class, 'verify'])->name('verify');
+        Route::post('/{id}/unverify', [AdminUserController::class, 'unverify'])->name('unverify');
+        Route::delete('/{id}', [AdminUserController::class, 'destroy'])->name('destroy');
+    });
 
     // Products
-Route::get('/products', [AdminDashboardController::class, 'products'])->name('products');
-Route::get('/products/create', [AdminDashboardController::class, 'productCreate'])->name('products.create');
-Route::post('/products', [AdminDashboardController::class, 'productStore'])->name('products.store');
-Route::get('/products/{id}', [AdminDashboardController::class, 'productDetail'])->name('products.detail');
-Route::get('/products/{id}/edit', [AdminDashboardController::class, 'productEdit'])->name('products.edit');
-Route::put('/products/{id}', [AdminDashboardController::class, 'productUpdate'])->name('products.update');
-Route::post('/products/{id}/validate', [AdminDashboardController::class, 'productValidate'])->name('products.validate');
-Route::post('/products/{id}/reject', [AdminDashboardController::class, 'productReject'])->name('products.reject');
-Route::delete('/products/{id}', [AdminDashboardController::class, 'productDestroy'])->name('products.destroy');
+    Route::prefix('products')->name('products.')->group(function () {
+        Route::get('/', [AdminProductController::class, 'index'])->name('index');
+        Route::get('/create', [AdminProductController::class, 'create'])->name('create');
+        Route::post('/', [AdminProductController::class, 'store'])->name('store');
+        Route::get('/download', [AdminProductController::class, 'download'])->name('download');
+        Route::get('/{id}', [AdminProductController::class, 'show'])->name('detail');
+        Route::get('/{id}/edit', [AdminProductController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [AdminProductController::class, 'update'])->name('update');
+        Route::patch('/{id}/validate', [AdminProductController::class, 'validateProduct'])->name('validate');
+        Route::patch('/{id}/reject', [AdminProductController::class, 'reject'])->name('reject');
+        Route::delete('/{id}', [AdminProductController::class, 'destroy'])->name('destroy');
+    });
 
-    // Settings & Profile
-    Route::get('/settings', [AdminDashboardController::class, 'settings'])->name('settings');
-    Route::post('/settings/profile', [AdminDashboardController::class, 'updateProfile'])->name('settings.updateProfile');
-    Route::post('/settings/password', [AdminDashboardController::class, 'updatePassword'])->name('settings.updatePassword');
-    Route::get('/profile', [AdminDashboardController::class, 'profile'])->name('profile');
+    // Settings
+    Route::prefix('settings')->name('settings.')->group(function () {
+        Route::get('/', [AdminSettingController::class, 'index'])->name('index');
+        Route::post('/profile', [AdminSettingController::class, 'updateProfile'])->name('updateProfile');
+        Route::post('/password', [AdminSettingController::class, 'updatePassword'])->name('updatePassword');
+    });
+
+    Route::get('/profile', [AdminSettingController::class, 'profile'])->name('profile');
 });
 
-// --------------------------------------------------- FINANCE -------------------------------------------------------
-Route::middleware(['auth', 'role:finance'])->prefix('finance')->group(function () {
-    Route::get('/dashboard', [FinanceDashboardController::class, 'index'])->name('finance.index');
+// ======================================================================
+// ---------------------------- FINANCE ROUTES ---------------------------
+Route::middleware(['auth', 'role:finance'])
+    ->prefix('finance')
+    ->name('finance.')
+    ->group(function () {
 
-    Route::get('/dashboard2', [FinanceDashboardController::class, 'index2'])->name('finance.index2');
-    // Buy Transaction Delete
-    Route::delete('/finance/buy-transactions/{id}', [FinanceDashboardController::class, 'destroyBuy'])
-        ->name('finance.buy.destroy');
-    // Send Transaction Delete
-    Route::delete('/finance/send-transactions/{id}', [FinanceDashboardController::class, 'destroySend'])
-        ->name('finance.send.destroy');
+    // Dashboard
+    Route::get('/dashboard', [FinanceDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [FinanceDashboardController::class, 'index'])->name('index');
 
-    Route::get('/dashboard3', [FinanceDashboardController::class, 'index3'])->name('finance.index3');
-    Route::post('/commissions/{id}/validate', [FinanceDashboardController::class, 'validateCommission'])
-    ->name('commissions.validate');
-    Route::delete('/{id}', [FinanceDashboardController::class, 'destroy'])->name('commissions.destroy');
-    
-    Route::get('/dashboard4', [FinanceDashboardController::class, 'index4'])->name('finance.index4');
-    Route::get('/transactions/{id}', [FinanceDashboardController::class, 'show'])
-        ->name('finance.transactions.show');
+    // Transaksi
+    Route::prefix('transactions')->name('transactions.')->group(function () {
+        Route::get('/', [FinanceTransactionController::class, 'index'])->name('index');
+        Route::delete('/buy/{id}', [FinanceTransactionController::class, 'destroyBuy'])->name('buy.destroy');
+        Route::delete('/send/{id}', [FinanceTransactionController::class, 'destroySend'])->name('send.destroy');
+    });
 
+    // Komisi
+    Route::prefix('commissions')->name('commissions.')->group(function () {
+        Route::get('/', [CommissionController::class, 'index'])->name('index');
+        Route::post('/{id}/validate', [CommissionController::class, 'validateCommission'])->name('validate');
+        Route::delete('/{id}', [CommissionController::class, 'destroy'])->name('destroy');
+    });
 
-    Route::get('/dashboard5', [FinanceDashboardController::class, 'index5'])->name('finance.index5');
-    Route::put('/finance/refunds/{id}', [FinanceDashboardController::class, 'updateRefund'])->name('finance.refund.update');
+    // Penitip
+    Route::get('/penitip', [PenitipController::class, 'index'])->name('penitip.index');
 
-    Route::get('/dashboard6', [FinanceDashboardController::class, 'index6'])->name('finance.index6');
-    Route::post('/update-profile', [FinanceDashboardController::class, 'updateProfile'])->name('finance.updateProfile');
-    Route::post('/update-password', [FinanceDashboardController::class, 'updatePassword'])->name('finance.updatePassword');
-    Route::post('/update-profile-image', [FinanceDashboardController::class, 'updateProfileImage'])
-    ->name('finance.updateProfileImage');
-    Route::post('/finance/update-idcard', [FinanceDashboardController::class, 'updateIdCard'])->name('finance.updateIdCard');
-    Route::post('/finance/update-passport', [FinanceDashboardController::class, 'updatePassport'])->name('finance.updatePassport');
+    // Refund
+    Route::prefix('refunds')->name('refunds.')->group(function () {
+        Route::get('/', [RefundController::class, 'index'])->name('index');
+        Route::put('/{id}', [RefundController::class, 'updateRefund'])->name('update');
+    });
 
-
-    Route::get('/dashboard7', [FinanceDashboardController::class, 'index7'])->name('finance.index7');
-    Route::get('/dashboard8', [FinanceDashboardController::class, 'index8'])->name('finance.index8');
-    Route::get('/dashboard9', [FinanceDashboardController::class, 'index9'])->name('finance.index9');
-    Route::get('/dashboard10', [FinanceDashboardController::class, 'index10'])->name('finance.index10');
+    // Pengaturan
+    Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
+        Route::get('/', [PengaturanController::class, 'index'])->name('index');
+        Route::post('/update-profile', [PengaturanController::class, 'updateProfile'])->name('updateProfile');
+        Route::post('/update-password', [PengaturanController::class, 'updatePassword'])->name('updatePassword');
+        Route::post('/update-profile-image', [PengaturanController::class, 'updateProfileImage'])->name('updateProfileImage');
+        Route::post('/update-id-card', [PengaturanController::class, 'updateIdCard'])->name('updateIdCard');
+        Route::post('/update-passport', [PengaturanController::class, 'updatePassport'])->name('updatePassport');
+    });
 });
 
-
-// --------------------------------------------------- SUPERADMIN --------------------------------------------------
+// ======================================================================
+// -------------------------- SUPERADMIN ROUTES --------------------------
 Route::middleware(['auth', 'role:superadmin'])
     ->prefix('superadmin')
     ->name('superadmin.')
     ->group(function () {
 
     // Dashboard
-    Route::get('/dashboard', [SuperadminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\_superadmin\SuperadminDashboardController::class, 'index'])->name('dashboard');
 
     // Profile
-    Route::get('/profile', [SuperadminDashboardController::class, 'profileIndex'])->name('viewProfile');
-    Route::post('/profile/update', [SuperadminDashboardController::class, 'profileUpdate'])->name('profile.update');
-    Route::post('/profile/password', [SuperadminDashboardController::class, 'profilePassword'])->name('profile.password');
+    Route::prefix('profile')->group(function () {
+        Route::get('/', [\App\Http\Controllers\_superadmin\ProfileController::class, 'index'])->name('viewProfile');
+        Route::post('/update', [\App\Http\Controllers\_superadmin\ProfileController::class, 'update'])->name('profile.update');
+        Route::post('/password', [\App\Http\Controllers\_superadmin\ProfileController::class, 'updatePassword'])->name('profile.password');
+    });
 
     // Users
-    Route::get('/users', [SuperadminDashboardController::class, 'index2'])->name('users.index');
-    Route::get('/users/create', [SuperadminDashboardController::class, 'usersCreate'])->name('users.create');
-    Route::post('/users', [SuperadminDashboardController::class, 'usersStore'])->name('users.store'); // Tambahkan ini
-    Route::get('/users/export', [SuperadminDashboardController::class, 'usersExport'])->name('users.export');
-    Route::get('/users/{user}', [SuperadminDashboardController::class, 'usersShow'])->name('users.show');
-    Route::get('/users/{user}/edit', [SuperadminDashboardController::class, 'usersEdit'])->name('users.edit');
-    Route::put('/users/{user}', [SuperadminDashboardController::class, 'usersUpdate'])->name('users.update');
-    Route::delete('/users/{user}', [SuperadminDashboardController::class, 'usersDestroy'])->name('users.destroy');
+    Route::prefix('users')->group(function () {
+        Route::get('/', [\App\Http\Controllers\_superadmin\UserController::class, 'index'])->name('users.index');
+        Route::get('/create', [\App\Http\Controllers\_superadmin\UserController::class, 'create'])->name('users.create');
+        Route::post('/', [\App\Http\Controllers\_superadmin\UserController::class, 'store'])->name('users.store');
+        Route::get('/export', [\App\Http\Controllers\_superadmin\UserController::class, 'export'])->name('users.export');
+        Route::get('/{user}', [\App\Http\Controllers\_superadmin\UserController::class, 'show'])->name('users.show');
+        Route::get('/{user}/edit', [\App\Http\Controllers\_superadmin\UserController::class, 'edit'])->name('users.edit');
+        Route::put('/{user}', [\App\Http\Controllers\_superadmin\UserController::class, 'update'])->name('users.update');
+        Route::delete('/{user}', [\App\Http\Controllers\_superadmin\UserController::class, 'destroy'])->name('users.destroy');
+    });
 
-    // =================== Products ===================
-    Route::get('products', [SuperadminDashboardController::class, 'index3'])->name('products.index');
-    Route::get('products/create', [SuperadminDashboardController::class, 'create'])->name('products.create');
-    Route::post('products/store', [SuperadminDashboardController::class, 'store'])->name('products.store');
-    Route::get('products/{id}', [SuperadminDashboardController::class, 'showProduct'])->name('products.show');
-    Route::get('products/{id}/edit', [SuperadminDashboardController::class, 'editProduct'])->name('products.edit');
-    Route::put('products/{id}', [SuperadminDashboardController::class, 'updateProduct'])->name('products.update');
-    Route::delete('products/{id}', [SuperadminDashboardController::class, 'destroyProduct'])->name('products.destroy');
-    Route::post('products/{id}/validate', [SuperadminDashboardController::class, 'validateProduct'])->name('products.validate');
-    Route::get('products-export', [SuperadminDashboardController::class, 'exportProducts'])->name('products.export');
+    // Products
+    Route::prefix('products')->group(function () {
+        Route::get('/', [\App\Http\Controllers\_superadmin\ProductController::class, 'index'])->name('products.index');
+        Route::get('/create', [\App\Http\Controllers\_superadmin\ProductController::class, 'create'])->name('products.create');
+        Route::post('/', [\App\Http\Controllers\_superadmin\ProductController::class, 'store'])->name('products.store');
+        Route::get('/{id}', [\App\Http\Controllers\_superadmin\ProductController::class, 'show'])->name('products.show');
+        Route::get('/{id}/edit', [\App\Http\Controllers\_superadmin\ProductController::class, 'edit'])->name('products.edit');
+        Route::put('/{id}', [\App\Http\Controllers\_superadmin\ProductController::class, 'update'])->name('products.update');
+        Route::delete('/{id}', [\App\Http\Controllers\_superadmin\ProductController::class, 'destroy'])->name('products.destroy');
+        Route::post('/{id}/validate', [\App\Http\Controllers\_superadmin\ProductController::class, 'validate'])->name('products.validate');
+        Route::get('/export', [\App\Http\Controllers\_superadmin\ProductController::class, 'export'])->name('products.export');
+    });
 
-    // =================== Transactions ===================
-    Route::get('/transactions', [SuperadminDashboardController::class, 'index4'])->name('transactions.index');
-    Route::get('/transactions/export', [SuperadminDashboardController::class, 'exportTransactions'])->name('transactions.export');
-    Route::get('/transactions/{id}/edit', [SuperadminDashboardController::class, 'editTransaction'])->name('transactions.edit');
-    Route::get('/transactions/{id}', [SuperadminDashboardController::class, 'showTransaction'])->name('transactions.show');
-    Route::put('/transactions/{id}', [SuperadminDashboardController::class, 'updateTransaction'])->name('transactions.updateTransaction');
-    Route::delete('/transactions/{id}', [SuperadminDashboardController::class, 'destroyTransaction'])->name('transactions.destroy');
+    // Transactions
+    Route::prefix('transactions')->group(function () {
+        Route::get('/', [\App\Http\Controllers\_superadmin\TransactionController::class, 'index'])->name('transactions.index');
+        Route::get('/export', [\App\Http\Controllers\_superadmin\TransactionController::class, 'export'])->name('transactions.export');
+        Route::get('/{id}', [\App\Http\Controllers\_superadmin\TransactionController::class, 'show'])->name('transactions.show');
+        Route::get('/{id}/edit', [\App\Http\Controllers\_superadmin\TransactionController::class, 'edit'])->name('transactions.edit');
+        Route::put('/{id}', [\App\Http\Controllers\_superadmin\TransactionController::class, 'update'])->name('transactions.updateTransaction');
+        Route::delete('/{id}', [\App\Http\Controllers\_superadmin\TransactionController::class, 'destroy'])->name('transactions.destroy');
+    });
 
-    // =================== Refunds ===================
-    Route::get('/refunds', [SuperadminDashboardController::class, 'refundsIndex'])->name('refunds.index');
-    Route::get('/refunds/export', [SuperadminDashboardController::class, 'exportRefunds'])->name('refunds.export');
-    Route::get('/refunds/{id}', [SuperadminDashboardController::class, 'refundsShow'])->name('refunds.show');
-    Route::get('/refunds/{id}/edit', [SuperadminDashboardController::class, 'refundsEdit'])->name('refunds.edit');
-    Route::put('/refunds/{id}', [SuperadminDashboardController::class, 'refundsUpdate'])->name('refunds.update');
-    Route::delete('/refunds/{id}', [SuperadminDashboardController::class, 'refundsDestroy'])->name('refunds.destroy');
+    // Refunds
+    Route::prefix('refunds')->group(function () {
+        Route::get('/', [\App\Http\Controllers\_superadmin\RefundController::class, 'index'])->name('refunds.index');
+        Route::get('/export', [\App\Http\Controllers\_superadmin\RefundController::class, 'export'])->name('refunds.export');
+        Route::get('/{id}', [\App\Http\Controllers\_superadmin\RefundController::class, 'show'])->name('refunds.show');
+        Route::get('/{id}/edit', [\App\Http\Controllers\_superadmin\RefundController::class, 'edit'])->name('refunds.edit');
+        Route::put('/{id}', [\App\Http\Controllers\_superadmin\RefundController::class, 'update'])->name('refunds.update');
+        Route::delete('/{id}', [\App\Http\Controllers\_superadmin\RefundController::class, 'destroy'])->name('refunds.destroy');
+    });
 
-    // ================= Settings =================
-    Route::get('/settings', [SuperadminDashboardController::class, 'index6'])->name('settings.index');
-    Route::post('/settings/update', [SuperadminDashboardController::class, 'updateSettings'])->name('settings.update');
-    Route::post('/settings/preference', [SuperadminDashboardController::class, 'updatePreference'])->name('settings.preference');
-    Route::post('/settings/password', [SuperadminDashboardController::class, 'updatePassword'])->name('settings.password');
+    // Settings
+    Route::prefix('settings')->group(function () {
+        Route::get('/', [\App\Http\Controllers\_superadmin\SettingController::class, 'index'])->name('settings.index');
+        Route::post('/update', [\App\Http\Controllers\_superadmin\SettingController::class, 'update'])->name('settings.update');
+        Route::post('/preference', [\App\Http\Controllers\_superadmin\SettingController::class, 'updatePreference'])->name('settings.preference');
+        Route::post('/password', [\App\Http\Controllers\_superadmin\SettingController::class, 'updatePassword'])->name('settings.password');
+    });
+
+    // ♻️ Recycle Bin
+    Route::prefix('recyclebin')->group(function () {
+        Route::get('/', [\App\Http\Controllers\_superadmin\RecycleBinController::class, 'index'])->name('recyclebin.index');
+        Route::post('/restore/{type}/{id}', [\App\Http\Controllers\_superadmin\RecycleBinController::class, 'restore'])->name('recyclebin.restore');
+        Route::delete('/delete/{type}/{id}', [\App\Http\Controllers\_superadmin\RecycleBinController::class, 'destroy'])->name('recyclebin.destroy');
+    });
 });
 
 
-
+// Custom logout fallback
+Route::post('/logout', function (Request $request) {
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect('/login');
+})->name('logout');
 
 
 // -----------------------------------------------------------------------------------------------------------------
@@ -227,10 +281,9 @@ Route::middleware(['auth', 'role:superadmin'])
 // ----------------------------------------- ROUTE LAMA (dibungkus auth) -------------------------------------------
 Route::middleware(['auth'])->group(function () {
 
-    // Dashboard lama
-    Route::controller(DashboardController::class)->group(function () {
-        Route::get('/dashboard/index', 'index')->name('index');
-    });
+    Route::get('/', function () {
+    return view('welcome'); // atau halaman utama kamu
+})->name('index');
 
     // Home
     Route::controller(HomeController::class)->group(function () {
@@ -285,7 +338,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/avatar', 'avatar')->name('avatar');
         Route::get('/badges', 'badges')->name('badges');
         Route::get('/button', 'button')->name('button');
-        Route::get('/calendar', 'calendar')->name('calendar');
+        Route::get('/calendar', 'calendar')->name('home.calendar');
         Route::get('/card', 'card')->name('card');
         Route::get('/carousel', 'carousel')->name('carousel');
         Route::get('/colors', 'colors')->name('colors');
@@ -320,38 +373,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/invoice-preview', 'invoicePreview')->name('invoicePreview');
     });
 
-    // Settings
-    Route::prefix('settings')->controller(SettingsController::class)->group(function () {
-        Route::get('/company', 'company')->name('company');
-        Route::get('/currencies', 'currencies')->name('currencies');
-        Route::get('/language', 'language')->name('language');
-        Route::get('/notification', 'notification')->name('notification');
-        Route::get('/notification-alert', 'notificationAlert')->name('notificationAlert');
-        Route::get('/payment-gateway', 'paymentGateway')->name('paymentGateway');
-        Route::get('/theme', 'theme')->name('theme');
-    });
-
-   // Profile
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.index'); // <- nama route diubah
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update2');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-
     // Table
     Route::prefix('table')->controller(TableController::class)->group(function () {
         Route::get('/tablebasic', 'tableBasic')->name('tableBasic');
         Route::get('/tabledata', 'tableData')->name('tableData');
     });
-
-    // Users
-   // Route::prefix('users')->controller(UsersController::class)->group(function () {
-   //     Route::get('/add-user', 'addUser')->name('addUser');
-   //     Route::get('/users-grid', 'usersGrid')->name('usersGrid');
-   //     Route::get('/users-list', 'usersList')->name('usersList');
-   //     Route::get('/view-profile', 'viewProfile')->name('viewProfile');
-   // });
 
     // Blog
     Route::prefix('blog')->controller(BlogController::class)->group(function () {
@@ -366,11 +392,5 @@ Route::middleware('auth')->group(function () {
         Route::get('/roleAaccess', 'roleAaccess')->name('roleAaccess');
     });
 
-    // Cryptocurrency
-    Route::prefix('cryptocurrency')->controller(CryptocurrencyController::class)->group(function () {
-        Route::get('/marketplace', 'marketplace')->name('marketplace');
-        Route::get('/marketplacedetails', 'marketplaceDetails')->name('marketplaceDetails');
-        Route::get('/portfolio', 'portfolio')->name('portfolio');
-        Route::get('/wallet', 'wallet')->name('wallet');
-    });
+    
 });

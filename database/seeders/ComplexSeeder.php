@@ -155,7 +155,7 @@ class ComplexSeeder extends Seeder
 
             SendTransaction::create([
                 'sender_id' => $traveler->id,
-                'reciever_id' => $customer->id,
+                'receiver_id' => $customer->id,
                 'product_id' => $product->id,
                 'dimension' => $faker->numberBetween(10, 100) . ' cm',
                 'weight' => $faker->numberBetween(1, 10) . ' kg',

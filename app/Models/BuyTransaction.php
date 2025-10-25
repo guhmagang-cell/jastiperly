@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BuyTransaction extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         // Dari model lama
@@ -26,6 +27,8 @@ class BuyTransaction extends Model
         'payment_status',
     ];
 
+    protected $dates = ['deleted_at'];
+
     /**
      * ====================
      * Relasi
@@ -38,27 +41,31 @@ class BuyTransaction extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    // Versi ERD
+    // Versi ERD: pembeli
     public function buyer()
     {
         return $this->belongsTo(User::class, 'buyer_id');
     }
 
+    // Traveler yang membawa barang
     public function traveler()
     {
         return $this->belongsTo(User::class, 'traveler_id');
     }
 
+    // Produk yang dibeli
     public function product()
     {
         return $this->belongsTo(Product::class);
     }
 
+    // Metode pembayaran
     public function paymentMethod()
     {
         return $this->belongsTo(PaymentMethod::class);
     }
 
+    // Jika ada pengajuan refund
     public function refund()
     {
         return $this->hasOne(Refund::class);

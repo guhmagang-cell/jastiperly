@@ -495,7 +495,7 @@
                     <h2><i class="bi bi-box-seam me-2"></i>Detail Produk</h2>
                     <p class="mb-0 opacity-75">Informasi lengkap mengenai produk</p>
                 </div>
-                <a href="{{ route('admin.products') }}" class="btn btn-light">
+                <a href="{{ route('admin.products.index') }}" class="btn btn-light">
                     <i class="bi bi-arrow-left me-2"></i> Kembali
                 </a>
             </div>

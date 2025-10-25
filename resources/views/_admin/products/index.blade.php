@@ -300,18 +300,22 @@
     /* Status badge colors */
     .status-pending {
         background-color: var(--warning);
+        color: #fff;
     }
     
     .status-approved {
         background-color: var(--success);
+        color: #fff;
     }
     
     .status-request {
         background-color: var(--info);
+        color: #fff;
     }
     
     .status-declined {
         background-color: var(--danger);
+        color: #fff;
     }
     
     /* Product image placeholder */
@@ -427,9 +431,9 @@
                         <button class="header-btn" data-bs-toggle="modal" data-bs-target="#addProductModal">
                             <i class="bi bi-plus-circle"></i> Tambah Produk
                         </button>
-                        <button class="header-btn">
+                        <a href="{{ route('admin.products.download') }}" class="header-btn">
                             <i class="bi bi-download"></i> Unduh Data
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -440,11 +444,11 @@
     <div class="row mb-4">
         <div class="col-12 text-center">
             <div class="btn-group shadow-sm" role="group">
-                <a href="{{ route('admin.products') }}" 
+                <a href="{{ route('admin.products.index') }}" 
                    class="btn {{ request('status') != 'request' ? 'btn-primary' : 'btn-outline-primary' }} d-flex align-items-center">
                     <i class="bi bi-check-circle me-2"></i> Validasi Produk
                 </a>
-                <a href="{{ route('admin.products', ['status' => 'request']) }}" 
+                <a href="{{ route('admin.products.index', ['status' => 'request']) }}" 
                    class="btn {{ request('status') == 'request' ? 'btn-primary' : 'btn-outline-primary' }} d-flex align-items-center">
                     <i class="bi bi-clock-history me-2"></i> Request Produk
                 </a>
@@ -455,13 +459,13 @@
     @if(request('status') == 'request')
         <!-- 🧩 Tampilan Request Produk (Card List seperti gambar) -->
         <div class="tab-container mb-4 d-flex justify-content-around animate-fade-in">
-            <a href="{{ route('admin.products', ['status' => 'request']) }}" class="tab-button {{ !request()->has('filter') || request('filter') == 'pending' ? 'active' : '' }}">
+            <a href="{{ route('admin.products.index', ['status' => 'request']) }}" class="tab-button {{ !request()->has('filter') || request('filter') == 'pending' ? 'active' : '' }}">
                 <i class="bi bi-hourglass-split me-2"></i> Validasi <span class="stats-badge">{{ $stats['request'] ?? 0 }}</span>
             </a>
-            <a href="{{ route('admin.products', ['status' => 'request', 'filter' => 'approved']) }}" class="tab-button {{ request('filter') == 'approved' ? 'active' : '' }}">
+            <a href="{{ route('admin.products.index', ['status' => 'request', 'filter' => 'approved']) }}" class="tab-button {{ request('filter') == 'approved' ? 'active' : '' }}">
                 <i class="bi bi-check-circle me-2"></i> Disetujui <span class="stats-badge">{{ $stats['approved'] ?? 0 }}</span>
             </a>
-            <a href="{{ route('admin.products', ['status' => 'request', 'filter' => 'declined']) }}" class="tab-button {{ request('filter') == 'declined' ? 'active' : '' }}">
+            <a href="{{ route('admin.products.index', ['status' => 'request', 'filter' => 'declined']) }}" class="tab-button {{ request('filter') == 'declined' ? 'active' : '' }}">
                 <i class="bi bi-x-circle me-2"></i> Ditolak <span class="stats-badge">{{ $stats['declined'] ?? 0 }}</span>
             </a>
         </div>
@@ -473,7 +477,7 @@
                     @if($product->image)
                         <img src="{{ asset('storage/' . $product->image) }}?v={{ time() }}" alt="Product">
                     @else
-                        <div class="product-image-placeholder">
+                        <div class="product-image-placeholder" style="width:120px;height:120px;border-radius:10px;">
                             <i class="bi bi-image text-secondary fs-5"></i>
                         </div>
                     @endif
@@ -482,7 +486,7 @@
                         <div><b>Nama Barang:</b> {{ $product->name }}</div>
                         <div><b>Deskripsi Barang:</b> {{ $product->description }}</div>
                         <div><b>Harga Barang:</b> <span class="fw-bold text-success">Rp {{ number_format($product->price, 0, ',', '.') }}</span></div>
-                        <div><b>Nama Customer:</b> {{ $product->submiter->name }}</div>
+                        <div><b>Nama Customer:</b> {{ $product->submiter->name ?? 'Tidak diketahui' }}</div>
                         <div><b>Status:</b> 
                             @if($product->approval == 'pending')
                                 <span class="badge status-pending d-inline-flex align-items-center">
@@ -539,7 +543,7 @@
                         <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
                             <i class="bi bi-box-seam me-2 text-primary"></i> Daftar Produk
                         </h5>
-                        <form action="{{ route('admin.products') }}" method="GET" class="d-flex">
+                        <form action="{{ route('admin.products.index') }}" method="GET" class="d-flex">
                             <div class="input-group">
                                 <input type="text" name="search" class="form-control border-end-0" placeholder="Cari produk..." value="{{ request('search') }}">
                                 @if(request('status'))
@@ -584,7 +588,7 @@
                                         </td>
                                         <td>{{ \Illuminate\Support\Str::limit($product->description, 50) }}</td>
                                         <td><span class="fw-bold text-success">Rp {{ number_format($product->price, 0, ',', '.') }}</span></td>
-                                        <td>{{ $product->submiter->name }}</td>
+                                        <td>{{ $product->submiter->name ?? 'Tidak diketahui' }}</td>
                                         <td>
                                             @if($product->approval == 'pending')
                                                 <span class="badge status-pending d-flex align-items-center">
@@ -633,7 +637,11 @@
                         
                         <div class="d-flex justify-content-between align-items-center mt-3">
                             <div class="text-muted">
-                                Menampilkan {{ $products->firstItem() }} - {{ $products->lastItem() }} dari {{ $products->total() }} data
+                                @if($products->total() > 0)
+                                    Menampilkan {{ $products->firstItem() }} - {{ $products->lastItem() }} dari {{ $products->total() }} data
+                                @else
+                                    Menampilkan 0 data
+                                @endif
                             </div>
                             <div>
                                 {{ $products->links() }}
@@ -656,26 +664,56 @@
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+
+            {{-- Jika ada pesan error dari server, tampilkan --}}
+            @if ($errors->any())
+            <div class="alert alert-danger m-3">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
             <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+
+                {{-- fallback ambil categories kalau controller tidak mengirim --}}
+                @php
+                    $categories = $categories ?? \App\Models\ProductCategory::all();
+                @endphp
+
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="name" class="form-label">Nama Produk</label>
-                            <input type="text" class="form-control" id="name" name="name" required>
+                            <input type="text" class="form-control" id="name" name="name" required value="{{ old('name') }}">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="price" class="form-label">Harga</label>
                             <div class="input-group">
                                 <span class="input-group-text">Rp</span>
-                                <input type="number" class="form-control" id="price" name="price" required>
+                                <input type="number" class="form-control" id="price" name="price" required min="0" value="{{ old('price') }}">
                             </div>
                         </div>
                     </div>
+
                     <div class="mb-3">
                         <label for="description" class="form-label">Deskripsi</label>
-                        <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+                        <textarea class="form-control" id="description" name="description" rows="3" required>{{ old('description') }}</textarea>
                     </div>
+
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">Kategori</label>
+                        <select name="category_id" id="category_id" class="form-select" required>
+                            <option value="">-- Pilih Kategori --</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
                     <div class="mb-3">
                         <label for="image" class="form-label">Gambar Produk</label>
                         <div class="image-preview-container" onclick="document.getElementById('image').click()">
@@ -689,6 +727,7 @@
                         <div class="form-text">Format: JPG, PNG. Maksimal: 2MB</div>
                     </div>
                 </div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-primary">
@@ -711,27 +750,32 @@
     function previewImage(input) {
         if (input.files && input.files[0]) {
             const reader = new FileReader();
-            
+
             reader.onload = function(e) {
                 document.getElementById('imagePreview').src = e.target.result;
                 document.getElementById('imagePreview').style.display = 'block';
                 document.getElementById('imagePlaceholder').style.display = 'none';
             }
-            
+
             reader.readAsDataURL(input.files[0]);
         }
     }
-    
+
     // Reset form ketika modal ditutup
     document.addEventListener('DOMContentLoaded', function() {
         const addProductModal = document.getElementById('addProductModal');
-        
-        addProductModal.addEventListener('hidden.bs.modal', function () {
-            const form = addProductModal.querySelector('form');
-            form.reset();
-            document.getElementById('imagePreview').style.display = 'none';
-            document.getElementById('imagePlaceholder').style.display = 'block';
-        });
+
+        if (addProductModal) {
+            addProductModal.addEventListener('hidden.bs.modal', function () {
+                const form = addProductModal.querySelector('form');
+                if (form) form.reset();
+
+                const preview = document.getElementById('imagePreview');
+                const placeholder = document.getElementById('imagePlaceholder');
+                if (preview) preview.style.display = 'none';
+                if (placeholder) placeholder.style.display = 'block';
+            });
+        }
     });
 </script>
 @endpush

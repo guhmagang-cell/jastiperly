@@ -26,7 +26,7 @@
 </li>
 
 <li class="mb-1">
-    <a href="{{ route('admin.users') }}" 
+    <a href="{{ route('admin.users.index') }}" 
        class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('admin.users') ? 'active' : '' }}">
         <span class="icon-circle bg-success text-white"><i class="ri-user-3-line"></i></span>
         <span class="link-text">Manajemen Pelanggan</span>
@@ -42,7 +42,7 @@
 </li>
 
 <li class="mb-1">
-    <a href="{{ route('admin.products') }}" 
+    <a href="{{ route('admin.products.index') }}" 
        class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('admin.products') ? 'active' : '' }}">
         <span class="icon-circle bg-warning text-white"><i class="ri-shopping-bag-3-line"></i></span>
         <span class="link-text">Manajemen Produk</span>
@@ -50,7 +50,7 @@
 </li>
 
 <li class="mb-1">
-    <a href="{{ route('admin.settings') }}" 
+    <a href="{{ route('admin.settings.index') }}" 
        class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('admin.settings') ? 'active' : '' }}">
         <span class="icon-circle bg-purple text-white"><i class="ri-settings-3-line"></i></span>
         <span class="link-text">Pengaturan</span>

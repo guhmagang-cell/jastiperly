@@ -1,11 +1,8 @@
-```html
 <aside class="sidebar bg-light border-end vh-100 d-flex flex-column p-2">
-    <!-- Tombol Tutup (untuk mobile) -->
     <button type="button" class="sidebar-close-btn btn btn-light d-lg-none align-self-end mb-2">
         <iconify-icon icon="radix-icons:cross-2"></iconify-icon>
     </button>
 
-    <!-- Branding / Logo -->
     <div class="sidebar-brand d-flex align-items-center gap-2 px-2 py-3 mb-3 border-bottom">
         <iconify-icon icon="mdi:shopping-outline" 
                       class="logo-animate text-primary" 
@@ -13,60 +10,61 @@
         <span class="fw-semibold link-text">Jastiperly</span>
     </div>
 
-    <!-- Menu -->
     <ul class="list-unstyled m-0 p-0 flex-grow-1">
-
         @if(Auth::user()->role === 'finance')
+
             <li class="mb-1">
-                <a href="{{ route('finance.index') }}" 
-                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.index') ? 'active' : '' }}">
+                <a href="{{ route('finance.dashboard') }}" 
+                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.dashboard') ? 'active' : '' }}">
                     <span class="icon-circle bg-primary text-white"><i class="ri-dashboard-line"></i></span>
                     <span class="link-text">Dashboard</span>
                 </a>
             </li>
 
             <li class="mb-1">
-                <a href="{{ route('finance.index2') }}" 
-                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.index2') ? 'active' : '' }}">
+                <a href="{{ route('finance.transactions.index') }}" 
+                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.transactions.*') ? 'active' : '' }}">
                     <span class="icon-circle bg-success text-white"><i class="ri-exchange-dollar-line"></i></span>
                     <span class="link-text">Transaksi</span>
                 </a>
             </li>
 
             <li class="mb-1">
-                <a href="{{ route('finance.index3') }}" 
-                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.index3') ? 'active' : '' }}">
+                <a href="{{ route('finance.commissions.index') }}" 
+                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.commissions.*') ? 'active' : '' }}">
                     <span class="icon-circle bg-info text-white"><i class="ri-plane-line"></i></span>
                     <span class="link-text">Traveler</span>
                 </a>
             </li>
 
             <li class="mb-1">
-                <a href="{{ route('finance.index4') }}" 
-                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.index4') ? 'active' : '' }}">
+                <a href="{{ route('finance.penitip.index') }}" 
+                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.penitip.*') ? 'active' : '' }}">
                     <span class="icon-circle bg-warning text-white"><i class="ri-user-3-line"></i></span>
                     <span class="link-text">Penitip</span>
                 </a>
             </li>
 
             <li class="mb-1">
-                <a href="{{ route('finance.index5') }}" 
-                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.index5') ? 'active' : '' }}">
+                <a href="{{ route('finance.refunds.index') }}" 
+                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.refunds.*') ? 'active' : '' }}">
                     <span class="icon-circle bg-danger text-white"><i class="ri-refund-line"></i></span>
                     <span class="link-text">Refund</span>
                 </a>
             </li>
 
             <li class="mb-1">
-                <a href="{{ route('finance.index6') }}" 
-                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.index6') ? 'active' : '' }}">
+                <a href="{{ route('finance.pengaturan.index') }}" 
+                   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('finance.pengaturan.*') ? 'active' : '' }}">
                     <span class="icon-circle bg-purple text-white"><i class="ri-settings-3-line"></i></span>
                     <span class="link-text">Pengaturan</span>
                 </a>
             </li>
+
         @endif
     </ul>
 </aside>
+
 
 <!-- ================= STYLE ================= -->
 <style>

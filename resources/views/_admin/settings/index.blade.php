@@ -318,12 +318,12 @@
     <div class="settings-container">
         <h3 class="fw-bold mb-4 text-dark">Pengaturan</h3>
 
-        <!-- Header Profil -->
-        <div class="settings-header">
-            <!-- FORM PROFIL -->
-            <form action="{{ route('admin.settings.updateProfile') }}" method="POST" enctype="multipart/form-data" id="profileForm">
-                @csrf
+        <!-- FORM PROFIL & FOTO (gabung jadi satu) -->
+        <form action="{{ route('admin.settings.updateProfile') }}" method="POST" enctype="multipart/form-data" id="profileForm">
+            @csrf
 
+            <!-- HEADER PROFIL -->
+            <div class="settings-header d-flex align-items-center gap-4 flex-wrap">
                 <div class="upload-container">
                     <div class="profile-image-container" onclick="document.getElementById('profileImageInput').click()">
                         <img id="profileImage"
@@ -360,16 +360,16 @@
                         </li>
                     </ul>
                 </div>
-            </form>
-        </div>
+            </div>
 
-        <div class="tab-content" id="settingsTabContent">
-            <!-- PROFIL -->
-            <div class="tab-pane fade show active" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                <div class="settings-card">
-                    <h5>Informasi Profil</h5>
-                    <form action="{{ route('admin.settings.updateProfile') }}" method="POST" enctype="multipart/form-data">
-                        @csrf
+            <!-- TAB KONTEN -->
+            <div class="tab-content mt-4" id="settingsTabContent">
+
+                <!-- TAB PROFIL -->
+                <div class="tab-pane fade show active" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                    <div class="settings-card">
+                        <h5>Informasi Profil</h5>
+
                         <div class="form-row">
                             <div class="form-col col-md-6">
                                 <div class="form-group">
@@ -434,37 +434,37 @@
                                 Simpan Perubahan
                             </button>
                         </div>
-                    </form>
+                    </div>
                 </div>
-            </div>
 
-            <!-- FORM PASSWORD -->
-            <div class="tab-pane fade" id="password" role="tabpanel" aria-labelledby="password-tab">
-                <div class="settings-card">
-                    <h5>Keamanan Password</h5>
-                    <form action="{{ route('admin.settings.updatePassword') }}" method="POST">
-                        @csrf
+                <!-- TAB PASSWORD -->
+                <div class="tab-pane fade" id="password" role="tabpanel" aria-labelledby="password-tab">
+                    <div class="settings-card">
+                        <h5>Keamanan Password</h5>
+                        <p class="text-muted mb-3">Gunakan kombinasi huruf, angka, dan simbol untuk keamanan maksimal.</p>
+
                         <div class="form-group">
                             <label class="form-label">Password Lama</label>
-                            <input type="password" class="form-control" name="current_password" required>
+                            <input type="password" class="form-control" name="current_password" placeholder="Masukkan password lama">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Password Baru</label>
-                            <input type="password" class="form-control" name="password" required>
+                            <input type="password" class="form-control" name="password" placeholder="Masukkan password baru">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Konfirmasi Password</label>
-                            <input type="password" class="form-control" name="password_confirmation" required>
+                            <input type="password" class="form-control" name="password_confirmation" placeholder="Ulangi password baru">
                         </div>
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" class="btn btn-orange px-4 py-2 fw-semibold text-white">
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="submit" formaction="{{ route('admin.settings.updatePassword') }}" class="btn btn-orange px-4 py-2 fw-semibold text-white">
                                 Simpan Password
                             </button>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 

@@ -9,7 +9,7 @@
                     <h1 class="h3 mb-0 text-dark fw-bold">Manajemen Pelanggan</h1>
                     <p class="text-muted mb-0">Kelola data traveler dan customer dengan mudah</p>
                 </div>
-                <a href="{{ route('admin.users', ['type' => request('type', 'traveler'), 'download' => true]) }}" class="btn btn-primary d-flex align-items-center">
+                <a href="{{ route('admin.users.index', ['type' => request('type', 'traveler'), 'download' => true]) }}" class="btn btn-primary d-flex align-items-center">
                     <i class="bi bi-download me-2"></i> Unduh Data
                 </a>
             </div>
@@ -25,14 +25,14 @@
                             <ul class="nav nav-tabs card-header-tabs" id="userTabs" role="tablist">
                                 <li class="nav-item" role="presentation">
                                     <a class="nav-link {{ !request('type') || request('type') == 'traveler' ? 'active' : '' }}" 
-                                       href="{{ route('admin.users', ['type' => 'traveler']) }}" 
+                                       href="{{ route('admin.users.index', ['type' => 'traveler']) }}" 
                                        role="tab" aria-controls="traveler" aria-selected="{{ !request('type') || request('type') == 'traveler' ? 'true' : 'false' }}">
                                         <i class="bi bi-person-walking me-2"></i>Traveler
                                     </a>
                                 </li>
                                 <li class="nav-item" role="presentation">
                                     <a class="nav-link {{ request('type') == 'customer' ? 'active' : '' }}" 
-                                       href="{{ route('admin.users', ['type' => 'customer']) }}" 
+                                       href="{{ route('admin.users.index', ['type' => 'customer']) }}" 
                                        role="tab" aria-controls="customer" aria-selected="{{ request('type') == 'customer' ? 'true' : 'false' }}">
                                         <i class="bi bi-person-check me-2"></i>Customer
                                     </a>
@@ -40,7 +40,7 @@
                             </ul>
                         </div>
                         <div class="col-md-6">
-                            <form class="d-flex" method="GET" action="{{ route('admin.users', ['type' => request('type', 'traveler')]) }}">
+                            <form class="d-flex" method="GET" action="{{ route('admin.users.index', ['type' => request('type', 'traveler')]) }}">
                                 <input type="hidden" name="type" value="{{ request('type', 'traveler') }}">
                                 <div class="input-group">
                                     <input type="text" class="form-control" placeholder="Cari nama atau email..." name="search" value="{{ request('search') }}">

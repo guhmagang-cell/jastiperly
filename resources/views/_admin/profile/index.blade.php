@@ -3,37 +3,39 @@
 @section('content')
 <div class="container-fluid">
     <div class="row mb-4">
-        <div class="col-12">
-            <div class="d-flex align-items-center">
-                <h1 class="h3 mb-0">Profil Saya</h1>
-                <div class="ms-auto">
-                    <a href="{{ route('admin.settings') }}" class="btn btn-primary">
-                        <i class="bi bi-gear me-2"></i> Pengaturan
-                    </a>
-                </div>
+        <div class="col-12 d-flex align-items-center">
+            <h1 class="h3 mb-0">Profil Saya</h1>
+            <div class="ms-auto">
+                <a href="{{ route('settings.index') }}" class="btn btn-primary">
+                    <i class="bi bi-gear me-2"></i> Pengaturan
+                </a>
             </div>
         </div>
     </div>
     
     <div class="row">
+        <!-- Kartu Profil Kiri -->
         <div class="col-md-4">
             <div class="card profile-card">
                 <div class="card-body text-center">
                     <div class="profile-avatar mb-3">
-                        @if($user->detail && $user->detail->id_card_image)
-                            <img src="{{ asset('storage/' . $user->detail->id_card_image) }}" alt="Profile" class="rounded-circle img-thumbnail shadow-sm">
+                        @if(isset($user->detail->profile_image_url))
+                            <img src="{{ $user->detail->profile_image_url }}" alt="Profile" class="rounded-circle img-thumbnail shadow-sm">
+                        @elseif($user->detail && $user->detail->profile_image)
+                            <img src="{{ asset('storage/' . $user->detail->profile_image) }}" alt="Profile" class="rounded-circle img-thumbnail shadow-sm">
                         @else
                             <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center mx-auto">
                                 <span class="avatar-text">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
                             </div>
                         @endif
                     </div>
+
                     <h4 class="profile-name">{{ $user->name }}</h4>
                     <p class="text-muted profile-email">{{ $user->email }}</p>
                     <div class="d-flex justify-content-center mb-3">
                         <span class="badge bg-primary profile-badge">{{ ucfirst($user->role) }}</span>
                     </div>
-                    
+
                     <div class="profile-stats mb-4">
                         <div class="row text-center">
                             <div class="col-4 border-end">
@@ -42,7 +44,7 @@
                             </div>
                             <div class="col-4 border-end">
                                 <div class="stat-value">
-                                    @if($user->account_status == 'active')
+                                    @if($user->account_status === 'active')
                                         <i class="bi bi-check-circle-fill text-success"></i>
                                     @else
                                         <i class="bi bi-x-circle-fill text-danger"></i>
@@ -62,28 +64,29 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="d-grid">
-                        <a href="{{ route('admin.settings') }}" class="btn btn-outline-primary">
+                        <a href="{{ route('settings.index') }}" class="btn btn-outline-primary">
                             <i class="bi bi-pencil-square me-2"></i> Edit Profil
                         </a>
                     </div>
                 </div>
             </div>
         </div>
-        
+
+        <!-- Detail Profil Kanan -->
         <div class="col-md-8">
             <div class="card profile-detail-card">
                 <div class="card-header bg-white border-0 pt-4">
                     <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="true">
-                                <i class="bi bi-person-circle me-2"></i>Informasi
+                        <li class="nav-item">
+                            <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">
+                                <i class="bi bi-person-circle me-2"></i> Informasi
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" type="button" role="tab" aria-controls="activity" aria-selected="false">
-                                <i class="bi bi-activity me-2"></i>Aktivitas
+                        <li class="nav-item">
+                            <button class="nav-link" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" type="button" role="tab">
+                                <i class="bi bi-activity me-2"></i> Aktivitas
                             </button>
                         </li>
                     </ul>
@@ -108,14 +111,12 @@
                                         </div>
                                         <div class="info-item">
                                             <div class="info-label">Role</div>
-                                            <div class="info-value">
-                                                <span class="badge bg-primary">{{ ucfirst($user->role) }}</span>
-                                            </div>
+                                            <div class="info-value"><span class="badge bg-primary">{{ ucfirst($user->role) }}</span></div>
                                         </div>
                                         <div class="info-item">
                                             <div class="info-label">Status Akun</div>
                                             <div class="info-value">
-                                                @if($user->account_status == 'active')
+                                                @if($user->account_status === 'active')
                                                     <span class="badge bg-success">Aktif</span>
                                                 @else
                                                     <span class="badge bg-secondary">Tidak Aktif</span>
@@ -124,46 +125,47 @@
                                         </div>
                                     </div>
                                 </div>
+
                                 <div class="col-md-6">
                                     <div class="info-section">
                                         <h5 class="info-title">
                                             <i class="bi bi-info-circle me-2"></i>Detail Tambahan
                                         </h5>
                                         @if($user->detail)
-                                        <div class="info-item">
-                                            <div class="info-label">Nomor Telepon</div>
-                                            <div class="info-value">{{ $user->detail->phone ?? '-' }}</div>
-                                        </div>
-                                        <div class="info-item">
-                                            <div class="info-label">Alamat</div>
-                                            <div class="info-value">{{ $user->detail->address ?? '-' }}</div>
-                                        </div>
-                                        <div class="info-item">
-                                            <div class="info-label">Tanggal Lahir</div>
-                                            <div class="info-value">{{ $user->detail->date_birth ? \Carbon\Carbon::parse($user->detail->date_birth)->format('d F Y') : '-' }}</div>
-                                        </div>
-                                        <div class="info-item">
-                                            <div class="info-label">Jenis Kelamin</div>
-                                            <div class="info-value">
-                                                @if($user->detail->gender == 'male')
-                                                    <i class="bi bi-gender-male me-1"></i> Laki-laki
-                                                @elseif($user->detail->gender == 'female')
-                                                    <i class="bi bi-gender-female me-1"></i> Perempuan
-                                                @else
-                                                    -
-                                                @endif
+                                            <div class="info-item">
+                                                <div class="info-label">Nomor Telepon</div>
+                                                <div class="info-value">{{ $user->detail->phone ?? '-' }}</div>
                                             </div>
-                                        </div>
+                                            <div class="info-item">
+                                                <div class="info-label">Alamat</div>
+                                                <div class="info-value">{{ $user->detail->address ?? '-' }}</div>
+                                            </div>
+                                            <div class="info-item">
+                                                <div class="info-label">Tanggal Lahir</div>
+                                                <div class="info-value">{{ $user->detail->date_birth ? \Carbon\Carbon::parse($user->detail->date_birth)->format('d F Y') : '-' }}</div>
+                                            </div>
+                                            <div class="info-item">
+                                                <div class="info-label">Jenis Kelamin</div>
+                                                <div class="info-value">
+                                                    @if($user->detail->gender === 'male')
+                                                        <i class="bi bi-gender-male me-1"></i> Laki-laki
+                                                    @elseif($user->detail->gender === 'female')
+                                                        <i class="bi bi-gender-female me-1"></i> Perempuan
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </div>
+                                            </div>
                                         @else
-                                        <div class="alert alert-info">
-                                            <i class="bi bi-info-circle me-2"></i> Belum ada informasi detail
-                                        </div>
+                                            <div class="alert alert-info">
+                                                <i class="bi bi-info-circle me-2"></i> Belum ada informasi detail.
+                                            </div>
                                         @endif
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <!-- Tab Aktivitas -->
                         <div class="tab-pane fade" id="activity" role="tabpanel">
                             <h5 class="mb-4">
@@ -196,7 +198,7 @@
                                             <div class="timeline-time">{{ $user->created_at->format('d F Y') }}</div>
                                         </div>
                                         <div class="timeline-description">
-                                            Akun Anda berhasil dibuat dengan role {{ ucfirst($user->role) }}
+                                            Akun Anda berhasil dibuat dengan role {{ ucfirst($user->role) }}.
                                         </div>
                                     </div>
                                 </div>
@@ -207,11 +209,11 @@
                                     </div>
                                     <div class="timeline-content">
                                         <div class="timeline-header">
-                                            <div class="timeline-title">Akun terverifikasi</div>
+                                            <div class="timeline-title">Akun Terverifikasi</div>
                                             <div class="timeline-time">{{ $user->detail->updated_at->diffForHumans() }}</div>
                                         </div>
                                         <div class="timeline-description">
-                                            Akun Anda telah diverifikasi sebagai {{ $user->detail->verified_type }}
+                                            Akun Anda telah diverifikasi sebagai {{ $user->detail->verified_type }}.
                                         </div>
                                     </div>
                                 </div>

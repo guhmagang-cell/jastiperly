@@ -154,7 +154,7 @@
               </div>
             </div>
             <div class="py-1">
-              <a href="{{ route('admin.settings') }}" class="dropdown-item py-2 px-3 d-flex align-items-center gap-3 text-decoration-none border-0">
+              <a href="{{ route('admin.settings.index') }}" class="dropdown-item py-2 px-3 d-flex align-items-center gap-3 text-decoration-none border-0">
                 <div class="bg-primary bg-opacity-10 rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
                   <i class="ri-user-line text-primary text-lg"></i>
                 </div>

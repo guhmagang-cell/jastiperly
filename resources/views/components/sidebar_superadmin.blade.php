@@ -1,27 +1,26 @@
 <aside class="sidebar bg-light border-end vh-100 d-flex flex-column p-2">
     <!-- Branding / Profile -->
     <div class="sidebar-brand d-flex align-items-center gap-2 px-2 py-3 mb-3 border-bottom">
-  <iconify-icon icon="mdi:shopping-outline" 
-                class="logo-animate text-primary" 
-                width="40" height="40"></iconify-icon>
-  <span class="fw-semibold link-text">Jastiperly</span>
+        <iconify-icon icon="mdi:shopping-outline" 
+                      class="logo-animate text-primary" 
+                      width="40" height="40"></iconify-icon>
+        <span class="fw-semibold link-text">Jastiperly</span>
     </div>
 
     <style>
     @keyframes pulse {
-    0% { transform: scale(1); color: #2563eb; }
-    50% { transform: scale(1.15); color: #1d4ed8; }
-    100% { transform: scale(1); color: #2563eb; }
+        0% { transform: scale(1); color: #2563eb; }
+        50% { transform: scale(1.15); color: #1d4ed8; }
+        100% { transform: scale(1); color: #2563eb; }
     }
     .logo-animate {
-    animation: pulse 2.5s infinite ease-in-out;
-    transition: transform 0.4s ease;
+        animation: pulse 2.5s infinite ease-in-out;
+        transition: transform 0.4s ease;
     }
     .sidebar-brand:hover .logo-animate {
-    transform: rotate(15deg) scale(1.2);
+        transform: rotate(15deg) scale(1.2);
     }
     </style>
-
 
     <!-- Menu -->
     <ul class="list-unstyled m-0 p-0 flex-grow-1">
@@ -67,11 +66,19 @@
 
         <li class="mb-1">
             <a href="{{ route('superadmin.viewProfile') }}"
-   class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}">
-    <span class="icon-circle bg-purple text-white"><i class="ri-settings-3-line"></i></span>
-    <span class="link-text">Pengaturan</span>
-</a>
+               class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link {{ request()->routeIs('superadmin.settings*') ? 'active' : '' }}">
+                <span class="icon-circle bg-purple text-white"><i class="ri-settings-3-line"></i></span>
+                <span class="link-text">Pengaturan</span>
+            </a>
+        </li>
 
+        <!-- ♻️ Recycle Bin -->
+        <li class="mb-1 mt-3">
+            <a href="{{ route('superadmin.recyclebin.index') }}"
+               class="d-flex align-items-center gap-2 px-3 py-2 rounded sidebar-link recycle-link {{ request()->routeIs('superadmin.recyclebin*') ? 'active' : '' }}">
+                <span class="icon-circle bg-success text-white"><i class="ri-recycle-line"></i></span>
+                <span class="link-text">Recycle Bin</span>
+            </a>
         </li>
     </ul>
 </aside>
@@ -143,6 +150,18 @@ body.sidebar-collapsed .sidebar .link-text {
     color: #fff;
     font-weight: 600;
     box-shadow: 0 3px 6px rgba(13, 110, 253, 0.3);
+}
+
+/* 💚 Recycle Bin Special Effect */
+.recycle-link:hover {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    color: #059669 !important;
+    box-shadow: inset 3px 0 0 #10b981 !important;
+}
+.recycle-link.active {
+    background: linear-gradient(90deg, #10b981, #059669) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 6px rgba(16, 185, 129, 0.3) !important;
 }
 </style>
 

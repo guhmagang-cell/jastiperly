@@ -94,6 +94,7 @@ return new class extends Migration
             $table->foreignId('payment_method_id')->constrained('payment_methods')->onDelete('cascade');
             $table->string('payment_proof')->nullable();
             $table->enum('payment_status', ['pending', 'approved', 'declined'])->default('pending');
+            $table->softDeletes(); // <--- untuk Recycle Bin
             $table->timestamps();
         });
 
@@ -103,7 +104,7 @@ return new class extends Migration
         Schema::create('send_transactions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('sender_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('reciever_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('receiver_id')->constrained('users')->onDelete('cascade'); // fix typo
             $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
             $table->string('dimension')->nullable();
             $table->string('weight')->nullable();
@@ -114,6 +115,7 @@ return new class extends Migration
             $table->foreignId('payment_method_id')->constrained('payment_methods')->onDelete('cascade');
             $table->string('payment_proof')->nullable();
             $table->enum('payment_status', ['pending', 'approved', 'declined'])->default('pending');
+            $table->softDeletes(); // <--- untuk Recycle Bin
             $table->timestamps();
         });
 

@@ -12,7 +12,7 @@ use Illuminate\View\View;
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Display the login view.
+     * Tampilkan halaman login.
      */
     public function create(): View
     {
@@ -20,28 +20,43 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Handle an incoming authentication request.
+     * Proses login user.
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        // Jalankan proses autentikasi dari LoginRequest
         $request->authenticate();
 
+        // Regenerasi sesi agar aman
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Ambil data user yang login
+        $user = Auth::user();
+
+        // Arahkan berdasarkan role
+        switch ($user->role) {
+            case 'superadmin':
+                return redirect()->route('superadmin.dashboard');
+            case 'admin':
+                return redirect()->route('admin.dashboard');
+            case 'finance':
+                return redirect()->route('finance.dashboard');
+            default:
+                // fallback ke dashboard umum jika role tidak cocok
+                return redirect()->route('dashboard');
+        }
     }
 
     /**
-     * Destroy an authenticated session.
+     * Logout dan hapus sesi.
      */
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/login');
     }
 }
