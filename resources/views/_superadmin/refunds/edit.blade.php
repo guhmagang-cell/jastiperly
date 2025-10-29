@@ -5,207 +5,135 @@
 @endphp
 
 @section('content')
-<div class="card shadow-lg border-0 rounded-4 animate-fade-in-up">
-    <div class="card-body p-4">
-        <!-- Header dengan animasi -->
-        <div class="d-flex justify-content-between align-items-center mb-4 animate-fade-in" style="animation-delay: 0.1s;">
-            <h5 class="mb-0 fw-bold text-info d-flex align-items-center">
-                <iconify-icon icon="mdi:pencil-box-outline" class="me-2 animate-pulse-slow"></iconify-icon>
-                Edit Refund
-            </h5>
-        </div>
+<div class="container-fluid py-4 px-4 px-md-5"> {{-- ✅ Tambah padding horizontal biar nggak mepet --}}
+    <div class="card shadow-sm border-0 rounded-4 mx-auto" style="max-width: 1000px;"> {{-- ✅ Lebar ideal & center --}}
+        <div class="card-body p-4 p-md-5">
+            
+            <!-- Header -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+                <h5 class="fw-bold text-primary mb-2 mb-md-0 d-flex align-items-center">
+                    <i class="bi bi-arrow-clockwise me-2"></i> Edit Refund
+                </h5>
+                <a href="{{ route('superadmin.refunds.index') }}" 
+                   class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-2 shadow-sm">
+                    <i class="bi bi-arrow-left"></i> Kembali
+                </a>
+            </div>
 
-        <!-- Form dengan animasi -->
-        <form action="{{ route('superadmin.refunds.update', $refund->id) }}" 
-              method="POST" class="needs-validation" novalidate id="refundForm">
-            @csrf
-            @method('PUT')
+            <!-- Form -->
+            <form action="{{ route('superadmin.refunds.update', $refund->id) }}" method="POST" class="needs-validation" novalidate>
+                @csrf
+                @method('PUT')
 
-            <!-- Informasi Refund -->
-            <div class="card mb-4 border-0 shadow-sm card-hover animate-fade-in-up" style="animation-delay: 0.2s;">
-                <div class="card-header bg-gradient-info text-white py-3">
-                    <h6 class="mb-0 d-flex align-items-center gap-2">
-                        <iconify-icon icon="mdi:information-outline" class="animate-pulse-slow"></iconify-icon>
-                        Informasi Refund
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-12 animate-fade-in-left" style="animation-delay: 0.3s;">
-                            <label class="form-label fw-semibold">Status <span class="text-danger">*</span></label>
-                            <div class="input-group input-group-focus">
-                                <span class="input-group-text bg-light">
-                                    <iconify-icon icon="mdi:status" width="18" height="18" class="text-info"></iconify-icon>
-                                </span>
-                                <select name="status" class="form-select form-select-focus shadow-sm rounded-3" required>
-                                    <option value="">-- Pilih Status --</option>
-                                    <option value="pending"  {{ $refund->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="approved" {{ $refund->status == 'approved' ? 'selected' : '' }}>Approved</option>
-                                    <option value="rejected" {{ $refund->status == 'rejected' ? 'selected' : '' }}>Rejected</option>
-                                </select>
-                            </div>
-                        </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Status <span class="text-danger">*</span></label>
+                        <select name="status" class="form-select shadow-sm" required>
+                            <option value="">-- Pilih Status --</option>
+                            <option value="pending"  {{ $refund->status == 'pending' ? 'selected' : '' }}>Pending</option>
+                            <option value="approved" {{ $refund->status == 'approved' ? 'selected' : '' }}>Approved</option>
+                            <option value="rejected" {{ $refund->status == 'rejected' ? 'selected' : '' }}>Rejected</option>
+                        </select>
+                        <div class="invalid-feedback">Status wajib dipilih.</div>
+                    </div>
 
-                        <div class="col-12 animate-fade-in-up" style="animation-delay: 0.4s;">
-                            <label class="form-label fw-semibold">Alasan Refund</label>
-                            <div class="input-group input-group-focus">
-                                <span class="input-group-text bg-light align-items-start" style="padding-top: 12px;">
-                                    <iconify-icon icon="mdi:text-box" width="18" height="18" class="text-info"></iconify-icon>
-                                </span>
-                                <textarea name="reason" class="form-control form-control-focus shadow-sm rounded-3" 
-                                          rows="3" placeholder="Tulis alasan refund...">{{ old('reason', $refund->reason) }}</textarea>
-                            </div>
-                        </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tanggal Pengajuan</label>
+                        <input type="text" class="form-control bg-light shadow-sm" 
+                               value="{{ $refund->created_at?->format('d-m-Y H:i') ?? '-' }}" readonly>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Alasan Refund</label>
+                        <textarea name="reason" class="form-control shadow-sm" rows="4" placeholder="Tulis alasan refund...">{{ old('reason', $refund->reason) }}</textarea>
                     </div>
                 </div>
-            </div>
 
-            <!-- Tombol Aksi -->
-            <div class="d-flex justify-content-between align-items-center mt-4 animate-fade-in-up" style="animation-delay: 0.5s;">
-                <a href="{{ route('superadmin.refunds.show', $refund->id) }}" 
-                   class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 btn-hover-scale">
-                    <iconify-icon icon="mdi:close-circle" width="18" height="18"></iconify-icon>
-                    Batal
-                </a>
-                <button type="submit" class="btn btn-info d-inline-flex align-items-center gap-2 btn-hover-scale" id="submitBtn">
-                    <iconify-icon icon="mdi:content-save-outline" width="18" height="18"></iconify-icon>
-                    <span id="submitText">Simpan Perubahan</span>
-                </button>
-            </div>
-        </form>
+                <!-- Tombol -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{{ route('superadmin.refunds.show', $refund->id) }}" 
+                       class="btn btn-outline-secondary px-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-x-lg"></i> Batal
+                    </a>
+                    <button type="submit" class="btn btn-primary px-3 d-flex align-items-center gap-2" id="submitBtn">
+                        <i class="bi bi-save"></i>
+                        <span id="submitText">Simpan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
+{{-- STYLE --}}
 @push('styles')
 <style>
-    /* Animasi Fade In Up */
-    .animate-fade-in-up {
-        opacity: 0;
-        transform: translateY(20px);
-        animation: fadeInUp 0.6s ease forwards;
+    /* Form & Button Style */
+    .form-control, .form-select {
+        border-radius: 0.5rem !important;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    
-    @keyframes fadeInUp {
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    .form-control:focus, .form-select:focus {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
     }
-    
-    /* Animasi Fade In */
-    .animate-fade-in {
-        opacity: 0;
-        animation: fadeIn 0.6s ease forwards;
-    }
-    
-    @keyframes fadeIn {
-        to {
-            opacity: 1;
-        }
-    }
-    
-    /* Animasi Fade In Left */
-    .animate-fade-in-left {
-        opacity: 0;
-        transform: translateX(-20px);
-        animation: fadeInLeft 0.5s ease forwards;
-    }
-    
-    @keyframes fadeInLeft {
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-    
-    /* Animasi Pulse Slow */
-    .animate-pulse-slow {
-        animation: pulse 2s infinite;
-    }
-    
-    @keyframes pulse {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.1); }
-        100% { transform: scale(1); }
-    }
-    
-    /* Gradien Header */
-    .bg-gradient-info {
-        background: linear-gradient(90deg, #0ea5e9 0%, #0284c7 100%);
-    }
-    
-    /* Efek Hover pada Kartu */
-    .card-hover {
-        transition: all 0.3s ease;
-    }
-    
-    .card-hover:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
-    }
-    
-    /* Efek Hover pada Tombol */
-    .btn-hover-scale {
+    .btn {
+        border-radius: 0.5rem !important;
         transition: all 0.2s ease;
     }
-    
-    .btn-hover-scale:hover {
-        transform: scale(1.05);
+    .btn:hover { transform: translateY(-1px); }
+
+    /* Mode Gelap */
+    [data-bs-theme="dark"] .card {
+        background-color: #1e293b !important;
+        color: #f1f5f9 !important;
     }
-    
-    /* Efek Focus pada Input */
-    .input-group-focus .form-control:focus,
-    .input-group-focus .form-select:focus,
-    .input-group-focus textarea:focus {
-        border-color: #0ea5e9;
-        box-shadow: 0 0 0 0.25rem rgba(14, 165, 233, 0.25);
+    [data-bs-theme="dark"] .form-control,
+    [data-bs-theme="dark"] .form-select {
+        background-color: #2b3648 !important;
+        color: #f3f4f6 !important;
+        border-color: #475569 !important;
     }
-    
-    /* Loading Spinner */
-    .spinner {
-        display: inline-block;
-        width: 1rem;
-        height: 1rem;
-        border: 2px solid rgba(255,255,255,0.3);
-        border-radius: 50%;
-        border-top-color: #fff;
-        animation: spin 1s ease-in-out infinite;
+    [data-bs-theme="dark"] .form-control::placeholder,
+    [data-bs-theme="dark"] textarea::placeholder {
+        color: #9ca3af !important;
     }
-    
-    @keyframes spin {
-        to { transform: rotate(360deg); }
+    [data-bs-theme="dark"] .btn-outline-secondary {
+        color: #d1d5db;
+        border-color: #4b5563;
     }
-    
-    /* Konsistensi input & tombol kotak */
-    .form-control, .form-select, .btn {
-        border-radius: 0.4rem !important; /* kotak tapi sedikit rounded */
+    [data-bs-theme="dark"] .btn-outline-secondary:hover {
+        background-color: #374151;
+        color: #fff;
+    }
+
+    /* Perataan card */
+    @media (min-width: 1400px) {
+        .container-fluid {
+            max-width: 1300px; /* ✅ Biar tampak seimbang seperti halaman transaksi */
+        }
     }
 </style>
 @endpush
 
+{{-- SCRIPT --}}
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Form validation
-        const forms = document.querySelectorAll('.needs-validation');
-        Array.from(forms).forEach(form => {
-            form.addEventListener('submit', event => {
-                if (!form.checkValidity()) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                } else {
-                    // Tampilkan loading saat submit
-                    const submitBtn = document.getElementById('submitBtn');
-                    const submitText = document.getElementById('submitText');
-                    
-                    // Disable button dan tampilkan loading
-                    submitBtn.disabled = true;
-                    submitText.innerHTML = '<span class="spinner me-2"></span> Menyimpan...';
-                }
-                form.classList.add('was-validated');
-            }, false);
-        });
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.needs-validation');
+    form.addEventListener('submit', e => {
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        } else {
+            const btn = document.getElementById('submitBtn');
+            const txt = document.getElementById('submitText');
+            btn.disabled = true;
+            txt.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Menyimpan...';
+        }
+        form.classList.add('was-validated');
     });
+});
 </script>
 @endpush
 @endsection

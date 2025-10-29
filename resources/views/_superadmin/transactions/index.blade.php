@@ -16,23 +16,24 @@
         <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
             <!-- Filter Jenis Transaksi -->
             <a href="{{ route('superadmin.transactions.index', array_merge(request()->except('type'), ['type' => 'beli'])) }}" 
-               class="btn btn-sm {{ request('type')=='beli' ? 'btn-primary text-white' : 'btn-outline-primary' }} shadow-sm d-flex align-items-center px-3">
+               class="btn btn-sm {{ request('type')=='beli' ? 'btn-primary' : 'btn-outline-primary' }} shadow-sm d-flex align-items-center px-3">
                 Titip Beli 
-                <span class="badge ms-2 {{ request('type')=='beli' ? 'bg-light text-primary' : 'bg-primary' }}">
+                <span class="badge ms-2 bg-light text-primary">
                     {{ $countBeli ?? 0 }}
                 </span>
             </a>
 
             <a href="{{ route('superadmin.transactions.index', array_merge(request()->except('type'), ['type' => 'kirim'])) }}" 
-               class="btn btn-sm {{ request('type')=='kirim' ? 'btn-success text-white' : 'btn-outline-success' }} shadow-sm d-flex align-items-center px-3">
+               class="btn btn-sm {{ request('type')=='kirim' ? 'btn-success' : 'btn-outline-success' }} shadow-sm d-flex align-items-center px-3">
                 Titip Kirim 
-                <span class="badge ms-2 {{ request('type')=='kirim' ? 'bg-light text-success' : 'bg-success' }}">
+                <span class="badge ms-2 bg-light text-success">
                     {{ $countKirim ?? 0 }}
                 </span>
             </a>
 
             <!-- Filter Lingkup -->
             <form method="GET" action="{{ route('superadmin.transactions.index') }}">
+                <input type="hidden" name="type" value="{{ request('type') }}">
                 <select name="scope" class="form-select form-select-sm shadow-sm" onchange="this.form.submit()">
                     <option value="">Lingkup</option>
                     <option value="dalam" {{ request('scope')=='dalam' ? 'selected' : '' }}>Dalam Negeri</option>
@@ -42,6 +43,7 @@
 
             <!-- Filter Status -->
             <form method="GET" action="{{ route('superadmin.transactions.index') }}">
+                <input type="hidden" name="type" value="{{ request('type') }}">
                 <select name="status" class="form-select form-select-sm shadow-sm" onchange="this.form.submit()">
                     <option value="">Status</option>
                     <option value="pending" {{ request('status')=='pending' ? 'selected' : '' }}>Pending</option>
@@ -60,7 +62,7 @@
         <!-- Table -->
         <div class="table-responsive">
             <table class="table table-hover table-bordered align-middle text-sm">
-                <thead class="table-primary text-center">
+                <thead class="table-light text-center">
                     <tr>
                         <th>No</th>
                         <th>Nama Penitip</th>
@@ -81,19 +83,19 @@
                         <td>{{ $transaction->created_at?->format('d-m-Y') ?? '-' }}</td>
                         <td class="text-center">
                             <span class="badge rounded-pill px-3 py-2
-                                {{ $transaction->payment_status=='approved' ? 'bg-success-subtle text-success' : ($transaction->payment_status=='pending' ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger') }}">
+                                {{ $transaction->payment_status=='approved' ? 'bg-success-subtle text-success' : 
+                                   ($transaction->payment_status=='pending' ? 'bg-warning-subtle text-warning' : 
+                                   'bg-danger-subtle text-danger') }}">
                                 {{ ucfirst($transaction->payment_status ?? '-') }}
                             </span>
                         </td>
                         <td>Rp {{ number_format($transaction->total_price ?? 0, 0, ',', '.') }}</td>
                         <td>{{ $transaction->paymentMethod?->name ?? '-' }}</td>
                         <td class="text-center">
-                            <a href="{{ route('superadmin.transactions.show', $transaction->id) }}" class="btn btn-sm btn-info me-1 p-1 px-2">Detail</a>
-                            <a href="{{ route('superadmin.transactions.edit', $transaction->id) }}" class="btn btn-sm btn-warning me-1 p-1 px-2">Edit</a>
-
-                            <!-- Tombol Hapus dengan Modal -->
+                            <a href="{{ route('superadmin.transactions.show', $transaction->id) }}" class="btn btn-sm btn-outline-info me-1">Detail</a>
+                            <a href="{{ route('superadmin.transactions.edit', $transaction->id) }}" class="btn btn-sm btn-outline-warning me-1">Edit</a>
                             <button type="button" 
-                                    class="btn btn-sm btn-danger p-1 px-2"
+                                    class="btn btn-sm btn-outline-danger"
                                     data-bs-toggle="modal" 
                                     data-bs-target="#deleteModal" 
                                     data-id="{{ $transaction->id }}">
@@ -103,7 +105,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="text-center text-muted">Tidak ada data transaksi</td>
+                        <td colspan="8" class="text-center text-muted py-3">Tidak ada data transaksi</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -112,7 +114,7 @@
 
         <!-- Pagination -->
         <div class="d-flex justify-content-between align-items-center mt-3">
-            <span class="text-muted">Total {{ $transactions->total() }}</span>
+            <small class="text-muted">Total {{ $transactions->total() }}</small>
             {{ $transactions->links('pagination::bootstrap-5') }}
         </div>
     </div>
@@ -127,7 +129,7 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        Apakah Anda yakin ingin menghapus transaksi ini? Tindakan ini akan menghapus data secara permanen.
+        Apakah Anda yakin ingin menghapus transaksi ini? Tindakan ini tidak dapat dibatalkan.
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Batal</button>
@@ -154,9 +156,56 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+{{-- Custom Styles --}}
+@push('styles')
 <style>
-    .btn-outline-info:hover { background: #e0f7fa; }
-    .btn-outline-warning:hover { background: #fff3cd; }
-    .btn-outline-danger:hover { background: #fdecea; }
+    /* Hover effect */
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+        transition: background 0.3s ease;
+    }
+
+    /* DARK MODE FIX */
+    body[data-theme="dark"] .card {
+        background-color: #0f172a !important;
+        color: #f1f5f9 !important;
+    }
+
+    body[data-theme="dark"] .table {
+        background-color: #1e293b !important;
+        color: #e2e8f0 !important;
+        border-color: #334155 !important;
+    }
+
+    body[data-theme="dark"] .table thead {
+        background-color: #334155 !important;
+        color: #f8fafc !important;
+    }
+
+    body[data-theme="dark"] .table tbody tr {
+        background-color: #1e293b !important;
+        border-color: #334155 !important;
+    }
+
+    body[data-theme="dark"] .table tbody tr:hover {
+        background-color: #273449 !important;
+    }
+
+    body[data-theme="dark"] .table td, 
+    body[data-theme="dark"] .table th {
+        color: #e2e8f0 !important;
+        border-color: #334155 !important;
+    }
+
+    .btn-outline-info:hover, 
+    .btn-outline-warning:hover, 
+    .btn-outline-danger:hover {
+        opacity: 0.9;
+    }
+
+    .badge {
+        font-size: 0.8rem;
+    }
 </style>
+@endpush
 @endsection

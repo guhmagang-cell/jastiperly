@@ -136,7 +136,7 @@
             <div class="card-body">
                 <h6 class="mb-3 fw-bold text-lg">Transaksi Terbaru</h6>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                    <table class="table table-hover table-striped align-middle">
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>
@@ -217,3 +217,71 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 @endsection
+
+<style>
+/* ===== MODE GELAP UNTUK DASHBOARD (Versi Polos Tanpa Gradien) ===== */
+body[data-theme="dark"] .dashboard-main-body {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+}
+
+/* Semua kartu gelap polos */
+body[data-theme="dark"] .card,
+body[data-theme="dark"] .bg-gradient-start-1,
+body[data-theme="dark"] .bg-gradient-start-4 {
+    background: #334155 !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    box-shadow: none !important;
+}
+
+/* Warna teks umum */
+body[data-theme="dark"] .text-primary-light { color: #cbd5e1 !important; }
+body[data-theme="dark"] .text-success-main { color: #34d399 !important; }
+body[data-theme="dark"] h6 { color: #f1f5f9 !important; }
+
+/* Progress bar */
+body[data-theme="dark"] .progress { background-color: rgba(255,255,255,0.1) !important; }
+body[data-theme="dark"] .progress-bar { border: none !important; }
+
+/* ===== PERBAIKAN TABEL MODE GELAP ===== */
+body[data-theme="dark"] .table { color: #e2e8f0 !important; }
+body[data-theme="dark"] .table > :not(caption) > * > * {
+    background-color: #334155 !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(255,255,255,0.1) !important;
+}
+body[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: #3b475a !important;
+}
+body[data-theme="dark"] .table-hover > tbody > tr:hover > * {
+    background-color: #475569 !important;
+    color: #f1f5f9 !important;
+}
+body[data-theme="dark"] .table thead th {
+    background-color: #475569 !important;
+    color: #f1f5f9 !important;
+}
+
+/* Badge dan warna */
+body[data-theme="dark"] .badge { font-weight: 500; }
+body[data-theme="dark"] .bg-success { background-color: #10b981 !important; }
+body[data-theme="dark"] .bg-warning { background-color: #f59e0b !important; color: #1e293b !important; }
+body[data-theme="dark"] .bg-danger { background-color: #ef4444 !important; }
+body[data-theme="dark"] .bg-info { background-color: #3b82f6 !important; }
+
+/* Link */
+body[data-theme="dark"] .text-primary { color: #60a5fa !important; }
+body[data-theme="dark"] a.text-primary:hover { color: #93c5fd !important; }
+
+/* Ikon bulat */
+body[data-theme="dark"] .bg-cyan { background-color: #06b6d4 !important; }
+body[data-theme="dark"] .bg-success-main { background-color: #10b981 !important; }
+
+/* Chart container */
+body[data-theme="dark"] #userChart { background: transparent !important; }
+
+/* Tambahan layout umum */
+body[data-theme="dark"] .table-responsive { background: transparent !important; }
+body[data-theme="dark"] .fw-bold.text-lg { color: #f1f5f9 !important; }
+</style>

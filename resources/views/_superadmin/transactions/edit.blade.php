@@ -10,7 +10,8 @@
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold text-primary">✏️ Edit Transaksi</h5>
-            <a href="{{ route('superadmin.transactions.index') }}" class="btn btn-sm btn-secondary fw-semibold shadow-sm rounded">
+            <a href="{{ route('superadmin.transactions.index') }}" 
+               class="btn btn-sm btn-secondary fw-semibold shadow-sm rounded">
                 <i class="bi bi-arrow-left me-1"></i> Kembali
             </a>
         </div>
@@ -23,31 +24,36 @@
             <div class="row mb-3">
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-semibold">ID Transaksi</label>
-                    <input type="text" class="form-control bg-light" value="#{{ $transaction->id }}" readonly>
+                    <input type="text" class="form-control bg-surface" value="#{{ $transaction->id }}" readonly>
                 </div>
+
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-semibold">Nama Penitip</label>
-                    <input type="text" class="form-control bg-light" value="{{ $transaction->buyer?->name ?? '-' }}" readonly>
+                    <input type="text" class="form-control bg-surface" value="{{ $transaction->buyer?->name ?? '-' }}" readonly>
                 </div>
+
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-semibold">Tanggal</label>
-                    <input type="text" class="form-control bg-light" value="{{ $transaction->created_at->format('d-m-Y H:i') }}" readonly>
+                    <input type="text" class="form-control bg-surface" value="{{ $transaction->created_at->format('d-m-Y H:i') }}" readonly>
                 </div>
+
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-semibold">Status</label>
-                    <select name="payment_status" class="form-select">
+                    <select name="payment_status" class="form-select bg-surface">
                         <option value="pending" {{ $transaction->payment_status=='pending' ? 'selected' : '' }}>Pending</option>
                         <option value="approved" {{ $transaction->payment_status=='approved' ? 'selected' : '' }}>Approved</option>
                         <option value="declined" {{ $transaction->payment_status=='declined' ? 'selected' : '' }}>Declined</option>
                     </select>
                 </div>
+
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-semibold">Total Transaksi</label>
-                    <input type="number" name="total_price" class="form-control" value="{{ $transaction->total_price }}">
+                    <input type="number" name="total_price" class="form-control bg-surface" value="{{ $transaction->total_price }}">
                 </div>
+
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-semibold">Metode Pembayaran</label>
-                    <input type="text" class="form-control bg-light" value="{{ $transaction->paymentMethod?->name ?? '-' }}" readonly>
+                    <input type="text" class="form-control bg-surface" value="{{ $transaction->paymentMethod?->name ?? '-' }}" readonly>
                 </div>
             </div>
 
@@ -66,14 +72,56 @@
 
 {{-- CSS Tambahan --}}
 <style>
-    .action-btn {
-        transition: all 0.2s ease-in-out;
-    }
-    .action-btn:hover {
-        transform: scale(1.04);
-    }
-    .form-control[readonly], .bg-light {
-        background-color: #f8f9fa !important;
-    }
+/* Transisi halus */
+* {
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Tombol */
+.action-btn {
+    transition: all 0.2s ease-in-out;
+}
+.action-btn:hover {
+    transform: scale(1.04);
+}
+
+/* Warna permukaan (umum untuk input & readonly) */
+.bg-surface,
+.form-control.bg-surface,
+.form-select.bg-surface {
+    background-color: #ffffff !important; /* putih bersih untuk mode terang */
+    color: #1e293b !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 6px !important;
+}
+
+/* Mode gelap */
+body[data-theme="dark"] .bg-surface,
+body[data-theme="dark"] .form-control.bg-surface,
+body[data-theme="dark"] .form-select.bg-surface {
+    background-color: #334155 !important; /* slate dark */
+    color: #e2e8f0 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-theme="dark"] .card {
+    background-color: #1e293b !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-theme="dark"] .form-label {
+    color: #e2e8f0 !important;
+}
+
+body[data-theme="dark"] h5.text-primary {
+    color: #60a5fa !important;
+}
+
+/* Fokus input */
+.form-control:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    border-color: #3b82f6;
+}
 </style>
 @endsection

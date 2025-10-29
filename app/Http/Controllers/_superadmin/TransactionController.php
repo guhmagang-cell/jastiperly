@@ -13,9 +13,41 @@ class TransactionController extends Controller
     {
         $countBeli = BuyTransaction::count();
         $countKirim = SendTransaction::count();
-        $transactions = BuyTransaction::with(['buyer', 'paymentMethod'])->latest()->paginate(10);
 
-        return view('_superadmin.transactions.index', compact('transactions', 'countBeli', 'countKirim'));
+        // Tentukan jenis transaksi (default: titip beli)
+        $type = $request->get('type', 'beli');
+
+        if ($type === 'kirim') {
+            // 🔹 Titip Kirim
+            $query = SendTransaction::with(['sender', 'receiver', 'paymentMethod']);
+        } else {
+            // 🔹 Titip Beli
+            $query = BuyTransaction::with(['buyer', 'paymentMethod']);
+        }
+
+        // 🔹 Filter Lingkup (dalam / luar negeri)
+        if ($request->filled('scope') && $type === 'kirim') {
+            $scopeValue = strtolower($request->scope);
+
+            // gunakan LIKE agar tidak case-sensitive
+            $query->whereRaw('LOWER(delivery_type) LIKE ?', [
+                $scopeValue === 'dalam' ? '%dalam%' : '%luar%',
+            ]);
+        }
+
+        // 🔹 Filter status pembayaran (berlaku untuk keduanya)
+        if ($request->filled('status')) {
+            $query->where('payment_status', $request->status);
+        }
+
+        // 🔹 Urutkan dari terbaru dan paginasi
+        $transactions = $query->latest()->paginate(10);
+
+        return view('_superadmin.transactions.index', compact(
+            'transactions',
+            'countBeli',
+            'countKirim'
+        ));
     }
 
     public function show($id)
@@ -33,7 +65,7 @@ class TransactionController extends Controller
     public function update(Request $request, $id)
     {
         $transaction = BuyTransaction::findOrFail($id);
-        $allowedStatus = ['pending','approved','declined'];
+        $allowedStatus = ['pending', 'approved', 'declined'];
 
         if (!in_array($request->payment_status, $allowedStatus)) {
             return redirect()->back()->with('error', 'Status tidak valid.');
@@ -45,43 +77,40 @@ class TransactionController extends Controller
         ]);
 
         return redirect()->route('superadmin.transactions.index')
-            ->with('success','Transaksi berhasil diperbarui.');
+            ->with('success', 'Transaksi berhasil diperbarui.');
     }
 
     public function destroy($id)
     {
         $transaction = BuyTransaction::findOrFail($id);
         $transaction->delete();
-        return redirect()->back()->with('success','Transaksi berhasil dihapus');
+        return redirect()->back()->with('success', 'Transaksi berhasil dihapus');
     }
 
     public function export(Request $request)
     {
-        $transactions = BuyTransaction::with('buyer');
-
-        if ($request->filled('search')) {
-            $transactions->whereHas('buyer', fn($q) =>
-                $q->where('name','like',"%{$request->search}%")
-            );
-        }
+        $type = $request->get('type', 'beli');
+        $query = $type === 'kirim'
+            ? SendTransaction::with(['sender'])
+            : BuyTransaction::with(['buyer']);
 
         if ($request->filled('payment_status')) {
-            $transactions->where('payment_status', $request->payment_status);
+            $query->where('payment_status', $request->payment_status);
         }
 
-        $data = $transactions->get();
+        $data = $query->get();
 
         $filename = 'transactions_' . date('Ymd_His') . '.csv';
-        $handle = fopen($filename,'w+');
-        fputcsv($handle,['ID','Buyer','Total Price','Payment Status','Created At']);
+        $handle = fopen($filename, 'w+');
+        fputcsv($handle, ['ID', 'User', 'Total Price', 'Payment Status', 'Created At']);
 
         foreach ($data as $row) {
-            fputcsv($handle,[
+            fputcsv($handle, [
                 $row->id,
-                $row->buyer?->name ?? '-',
-                $row->total_price,
-                $row->payment_status,
-                $row->created_at,
+                $type === 'kirim' ? ($row->sender?->name ?? '-') : ($row->buyer?->name ?? '-'),
+                $row->total_price ?? '-',
+                $row->payment_status ?? '-',
+                $row->created_at ?? '-',
             ]);
         }
 

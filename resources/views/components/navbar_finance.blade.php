@@ -1,9 +1,9 @@
-<div class="navbar-header shadow-sm bg-white py-2 px-3 position-sticky top-0 start-0 end-0 z-1030 d-flex align-items-center">
+<div class="navbar-header shadow-sm py-2 px-3 position-sticky top-0 start-0 end-0 d-flex align-items-center">
     <div class="row w-100 align-items-center justify-content-between">
         <!-- Logo & Sidebar -->
         <div class="col-auto d-flex align-items-center gap-3">
             <!-- Sidebar Toggle -->
-            <button type="button" class="sidebar-toggle btn btn-light border-0 p-2 rounded-circle shadow-sm hover-lift ms-3">
+            <button type="button" class="sidebar-toggle btn btn-light border-0 p-2 rounded-circle shadow-sm hover-lift">
                 <iconify-icon icon="heroicons:bars-3-solid" class="icon text-2xl non-active"></iconify-icon>
                 <iconify-icon icon="iconoir:arrow-right" class="icon text-2xl active"></iconify-icon>
             </button>
@@ -46,7 +46,7 @@
                     </button>
                     <div class="dropdown-menu dropdown-menu-end shadow-lg p-3 rounded-3 border-0" style="min-width:280px;">
                         <div class="mb-3 text-center border-bottom pb-3">
-                            <h6 class="fw-semibold text-primary mb-0">🌐 Pilih Bahasa</h6>
+                            <h6 class="fw-semibold text-primary mb-0">🌐 Choose Your Language</h6>
                         </div>
                         <div class="max-h-300-px overflow-y-auto scroll-sm pe-1" id="language-selector">
                             
@@ -157,28 +157,28 @@
                     <button class="btn border-0 p-0 position-relative hover-lift" type="button" data-bs-toggle="dropdown">
                         <img src="{{ asset('storage/' . (Auth::user()->detail->account_image ?? 'default.png')) }}" 
                              alt="image" 
-                             class="rounded-circle object-fit-cover shadow-sm" width="42" height="42">
+                             class="rounded-circle object-fit-cover shadow-sm" width="42" height="42" style="aspect-ratio: 1/1; object-fit: cover;">
                         <span class="position-absolute bottom-0 end-0 bg-success border-2 border-white rounded-circle" style="width: 14px; height: 14px;"></span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end shadow-lg rounded-3 p-0 overflow-hidden border-0" style="min-width: 240px; margin-top: 0.5rem;">
                         <div class="bg-primary text-white py-3 px-4">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="bg-white bg-opacity-20 rounded-circle p-2">
-                                    <iconify-icon icon="mdi:finance" class="text-white text-xl"></iconify-icon>
+                                    <iconify-icon icon="mdi:shield-account" class="text-white text-xl"></iconify-icon>
                                 </div>
                                 <div>
                                     <h6 class="mb-0 fw-semibold">{{ Auth::user()->name }}</h6>
-                                    <small class="opacity-75">Finance</small>
+                                    <small class="opacity-75">Super Admin</small>
                                 </div>
                             </div>
                         </div>
                         <div class="py-1">
                             <a href="{{ route('finance.pengaturan.index') }}" class="dropdown-item py-2 px-3 d-flex align-items-center gap-3 text-decoration-none border-0">
                                 <div class="bg-primary bg-opacity-10 rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                                    <iconify-icon icon="solar:user-linear" class="text-primary text-lg"></iconify-icon>
+                                    <i class="ri-user-line text-primary text-lg"></i>
                                 </div>
                                 <div>
-                                    <div class="fw-medium">My Profile</div>
+                                    <div class="fw-medium">Profile</div>
                                     <small class="text-muted">View your profile</small>
                                 </div>
                             </a>
@@ -252,12 +252,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <!-- ====== Style tambahan ====== -->
 <style>
-.navbar-header { 
-  z-index: 1030; 
-  background: #fff; 
+/* PERBAIKAN: Tingkatkan spesifisitas CSS untuk menghindari override */
+body .navbar-header { 
+  z-index: 1050 !important; 
+  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 100%) !important;
   min-height: 64px;
-  border-bottom: 1px solid rgba(0,0,0,0.05);
-  position: sticky;
+  border-bottom: 2px solid rgba(30, 41, 59, 0.15);
+  position: sticky !important;
   top: 0;
   left: 0;
   right: 0;
@@ -265,79 +266,122 @@ document.addEventListener('DOMContentLoaded', () => {
   transform: translateZ(0);
   backface-visibility: hidden;
   perspective: 1000px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border-radius: 0 0 12px 12px;
+  backdrop-filter: blur(10px);
 }
-.navbar-search input { 
+
+/* Mode Gelap untuk Navbar */
+body[data-theme="dark"] .navbar-header { 
+  background: linear-gradient(90deg, #334155 0%, #1e293b 100%) !important;
+  border-bottom: 2px solid rgba(255,255,255,0.1) !important;
+}
+
+body[data-theme="dark"] .navbar-header .fw-semibold {
+  color: #e2e8f0 !important;
+}
+
+body[data-theme="dark"] .navbar-search input { 
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+body[data-theme="dark"] .navbar-search input:focus { 
+  box-shadow: 0 0 0 .2rem rgba(14,165,233,.25) !important;
+  border-color: #0ea5e9 !important;
+}
+
+body[data-theme="dark"] .navbar-search iconify-icon {
+  color: #94a3b8 !important;
+}
+
+body[data-theme="dark"] .navbar-header .btn {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+body[data-theme="dark"] .navbar-header .btn:hover {
+  background-color: #334155 !important;
+}
+
+body .navbar-search input { 
   font-size: .95rem; 
   transition: all 0.3s ease; 
   height: 40px;
-  background-color: #f8f9fa;
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
 }
-.navbar-search input:focus { 
+body .navbar-search input:focus { 
   box-shadow: 0 0 0 .2rem rgba(13,110,253,.25);
   background-color: #fff;
+  border-color: #0d6efd;
 }
-.dropdown-menu { 
+body .dropdown-menu { 
   animation: fadeIn 0.25s ease-in-out; 
   border: 0;
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  overflow: hidden;
 }
 @keyframes fadeIn { 
   from {opacity:0; transform: translateY(8px);} 
   to {opacity:1; transform:translateY(0);} 
 }
-.scroll-sm::-webkit-scrollbar { 
+body .scroll-sm::-webkit-scrollbar { 
   width: 6px; 
 }
-.scroll-sm::-webkit-scrollbar-thumb { 
+body .scroll-sm::-webkit-scrollbar-thumb { 
   background-color: #ccc; 
   border-radius: 4px; 
 }
-.form-check:hover { 
+body .form-check:hover { 
   background: #f8f9fa; 
   border-radius: 6px; 
 }
-.form-check-input:checked { 
+body .form-check-input:checked { 
   accent-color: #0d6efd; 
 }
-.hover-lift {
+body .hover-lift {
   transition: all 0.2s ease;
 }
-.hover-lift:hover {
+body .hover-lift:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
-.hover-bg {
+body .hover-bg {
   transition: background-color 0.2s ease;
 }
-.hover-bg:hover {
+body .hover-bg:hover {
   background-color: rgba(13, 110, 253, 0.05);
 }
-.dropdown-item {
+body .dropdown-item {
   transition: all 0.2s ease;
 }
-.dropdown-item:hover {
+body .dropdown-item:hover {
   background-color: rgba(13, 110, 253, 0.05);
   padding-left: 1rem;
 }
-.dropdown-item:focus {
+body .dropdown-item:focus {
   background-color: rgba(13, 110, 253, 0.1);
 }
-.dropdown-divider {
+body .dropdown-divider {
   border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 /* Style untuk language dropdown */
-#language-selector .form-check {
+body #language-selector .form-check {
     border-radius: 50px;
     padding: 8px 12px;
     transition: all 0.2s ease;
 }
 
-#language-selector .form-check:hover {
+body #language-selector .form-check:hover {
     background-color: rgba(13, 110, 253, 0.05);
     transform: scale(1.02);
 }
 
-#language-selector .form-check-input {
+body #language-selector .form-check-input {
     width: 18px;
     height: 18px;
     border-radius: 50%;
@@ -345,25 +389,71 @@ document.addEventListener('DOMContentLoaded', () => {
     margin-top: 2px;
 }
 
-#language-selector .form-check-input:checked {
+body #language-selector .form-check-input:checked {
     background-color: #0d6efd;
     border-color: #0d6efd;
 }
 
-#language-selector .form-check-label {
+body #language-selector .form-check-label {
     display: flex;
     align-items: center;
     cursor: pointer;
     width: 100%;
 }
 
-#language-selector .form-check-label img {
+body #language-selector .form-check-label img {
     border: 2px solid #f0f0f0;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-#language-selector .form-check-label span {
+body #language-selector .form-check-label span {
     font-weight: 500;
     color: #333;
+}
+
+/* Perbaikan untuk foto profil */
+body .navbar-header img.rounded-circle {
+    aspect-ratio: 1/1;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Efek hover untuk tombol navbar */
+body .navbar-header .btn {
+    transition: all 0.2s ease;
+    background-color: #fff;
+}
+
+body .navbar-header .btn:hover {
+    background-color: #f8fafc;
+    transform: translateY(-2px);
+}
+
+/* Peningkatan visual untuk dropdown profile */
+body .dropdown-menu {
+    margin-top: 0.75rem;
+    background-color: #fff;
+}
+
+/* Efek hover untuk dropdown item */
+body .dropdown-item:hover {
+    border-radius: 8px;
+    margin: 0 4px;
+}
+
+/* Warna teks untuk navbar */
+body .navbar-header .fw-semibold {
+    color: #1e293b;
+}
+
+/* Style untuk search bar */
+body .navbar-search input::placeholder {
+    color: #64748b;
+}
+
+/* Warna ikon search */
+body .navbar-search iconify-icon {
+    color: #64748b;
 }
 </style>

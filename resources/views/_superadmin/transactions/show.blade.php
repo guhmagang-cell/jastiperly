@@ -1,6 +1,6 @@
 @extends('layout.layout')
 @php
-    $title='Detail Transaksi';
+    $title = 'Detail Transaksi';
     $subTitle = 'Super Admin';
 @endphp
 
@@ -10,7 +10,8 @@
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h5 class="fw-bold text-primary">📄 Detail Transaksi</h5>
-            <a href="{{ route('superadmin.transactions.index') }}" class="btn btn-sm btn-secondary fw-semibold shadow-sm">
+            <a href="{{ route('superadmin.transactions.index') }}" 
+               class="btn btn-sm btn-secondary fw-semibold shadow-sm">
                 <i class="bi bi-arrow-left me-1"></i> Kembali
             </a>
         </div>
@@ -19,16 +20,19 @@
         <div class="row g-3 mb-4">
             <div class="col-md-6">
                 <label class="form-label fw-semibold">ID Transaksi</label>
-                <div class="p-2 border rounded bg-light">#{{ $transaction->id }}</div>
+                <div class="p-2 border rounded bg-surface">#{{ $transaction->id }}</div>
             </div>
+
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Nama Penitip</label>
-                <div class="p-2 border rounded bg-light">{{ $transaction->buyer?->name ?? '-' }}</div>
+                <div class="p-2 border rounded bg-surface">{{ $transaction->buyer?->name ?? '-' }}</div>
             </div>
+
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Tanggal</label>
-                <div class="p-2 border rounded bg-light">{{ $transaction->created_at->format('d-m-Y H:i') }}</div>
+                <div class="p-2 border rounded bg-surface">{{ $transaction->created_at->format('d-m-Y H:i') }}</div>
             </div>
+
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Status</label>
                 @php
@@ -43,13 +47,17 @@
                     {{ ucfirst($transaction->payment_status ?? '-') }}
                 </div>
             </div>
+
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Total Transaksi</label>
-                <div class="p-2 border rounded bg-light">Rp {{ number_format($transaction->total_price ?? 0, 0, ',', '.') }}</div>
+                <div class="p-2 border rounded bg-surface">
+                    Rp {{ number_format($transaction->total_price ?? 0, 0, ',', '.') }}
+                </div>
             </div>
+
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Metode Pembayaran</label>
-                <div class="p-2 border rounded bg-light">{{ $transaction->paymentMethod?->name ?? '-' }}</div>
+                <div class="p-2 border rounded bg-surface">{{ $transaction->paymentMethod?->name ?? '-' }}</div>
             </div>
         </div>
 
@@ -57,7 +65,7 @@
         @if(!empty($transaction->notes))
         <div class="mb-4">
             <label class="form-label fw-semibold">Catatan</label>
-            <div class="p-3 border rounded bg-light">{{ $transaction->notes }}</div>
+            <div class="p-3 border rounded bg-surface">{{ $transaction->notes }}</div>
         </div>
         @endif
 
@@ -68,7 +76,6 @@
                 <i class="bi bi-pencil-square me-1"></i> Edit
             </a>
 
-            <!-- Tombol Hapus trigger modal -->
             <button type="button" 
                     class="btn btn-sm btn-danger fw-semibold shadow-sm px-3"
                     data-bs-toggle="modal" 
@@ -85,11 +92,14 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow">
       <div class="modal-header bg-danger text-white">
-        <h6 class="modal-title"><i class="bi bi-exclamation-triangle me-1"></i> Konfirmasi Hapus</h6>
+        <h6 class="modal-title">
+            <i class="bi bi-exclamation-triangle me-1"></i> Konfirmasi Hapus
+        </h6>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        Apakah Anda yakin ingin menghapus transaksi ini? Tindakan ini akan menghapus data secara permanen.
+        Apakah Anda yakin ingin menghapus transaksi ini? 
+        <span class="text-danger fw-semibold">Tindakan ini tidak dapat dibatalkan.</span>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Batal</button>
@@ -106,11 +116,11 @@
 {{-- Script Modal --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    var deleteModal = document.getElementById('deleteModal');
+    const deleteModal = document.getElementById('deleteModal');
     deleteModal.addEventListener('show.bs.modal', function (event) {
-        var button = event.relatedTarget;
-        var transactionId = button.getAttribute('data-id');
-        var form = document.getElementById('deleteForm');
+        const button = event.relatedTarget;
+        const transactionId = button.getAttribute('data-id');
+        const form = document.getElementById('deleteForm');
         form.action = '/superadmin/transactions/' + transactionId;
     });
 });
@@ -118,16 +128,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {{-- CSS Tambahan --}}
 <style>
-    .btn {
-        border-radius: 6px !important; /* konsisten kotak */
-        transition: all 0.25s ease-in-out;
-    }
-    .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 14px rgba(0,0,0,0.15);
-    }
-    .bg-light {
-        background-color: #f8f9fa !important;
-    }
+/* Tombol */
+.btn {
+    border-radius: 6px !important;
+    transition: all 0.25s ease-in-out;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+/* Permukaan terang */
+.bg-surface {
+    background-color: #ffffff !important; /* putih bersih agar tidak menyatu */
+    color: #1e293b !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Mode Gelap */
+body[data-theme="dark"] .bg-surface {
+    background-color: #334155 !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-theme="dark"] .card {
+    background-color: #1e293b !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-theme="dark"] .form-label {
+    color: #e2e8f0 !important;
+}
+
+body[data-theme="dark"] h5.text-primary {
+    color: #60a5fa !important;
+}
 </style>
 @endsection

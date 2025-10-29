@@ -195,7 +195,7 @@ Route::middleware(['auth', 'role:superadmin'])
     ->group(function () {
 
     // Dashboard
-    Route::get('/dashboard', [\App\Http\Controllers\_superadmin\SuperadminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\_superadmin\DashboardController::class, 'index'])->name('dashboard');
 
     // Profile
     Route::prefix('profile')->group(function () {

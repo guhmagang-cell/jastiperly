@@ -5,77 +5,50 @@
 @endphp
 
 @section('content')
-<div class="card shadow-lg border-0 rounded-4 mb-4 animate-fade-in-up">
-    <div class="card-body p-4">
-        <!-- Header dengan animasi -->
-        <div class="d-flex justify-content-between align-items-center mb-4 animate-fade-in" style="animation-delay: 0.1s;">
-            <h4 class="mb-0 fw-bold text-primary d-flex align-items-center">
-                <iconify-icon icon="mdi:plus-box-outline" class="me-2 animate-pulse-slow"></iconify-icon>
-                Tambah Produk Baru
-            </h4>
-            <a href="{{ route('superadmin.products.index') }}" 
-               class="btn btn-light border px-3 btn-hover-scale">
-                <iconify-icon icon="mdi:arrow-left" class="me-1"></iconify-icon>
-                Kembali
-            </a>
-        </div>
+<div class="container-fluid py-4 px-3 px-md-5">
+    <div class="card shadow-lg border-0 rounded-4 mb-4 glass-card animate-fade-in-up mx-auto" style="max-width: 1100px;">
+        <div class="card-body p-4 p-md-5">
 
-        <!-- Form dengan animasi -->
-        <form action="{{ route('superadmin.products.store') }}" 
-              method="POST" enctype="multipart/form-data" class="needs-validation" novalidate id="productForm">
-            @csrf
+            <form action="{{ route('superadmin.products.store') }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate id="productForm">
+                @csrf
 
-            <!-- Informasi Dasar -->
-            <div class="card mb-4 border-0 shadow-sm card-hover animate-fade-in-up" style="animation-delay: 0.2s;">
-                <div class="card-header bg-gradient-primary text-white py-3">
-                    <h6 class="mb-0 d-flex align-items-center gap-2">
-                        <iconify-icon icon="mdi:information-outline" class="animate-pulse-slow"></iconify-icon>
-                        Informasi Dasar
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-6 animate-fade-in-left" style="animation-delay: 0.3s;">
-                            <label class="form-label fw-semibold">Nama Produk <span class="text-danger">*</span></label>
-                            <div class="input-group input-group-focus">
-                                <span class="input-group-text bg-light">
-                                    <iconify-icon icon="mdi:tag" width="18" height="18" class="text-primary"></iconify-icon>
-                                </span>
-                                <input type="text" name="name"
-                                       value="{{ old('name') }}"
-                                       class="form-control form-control-focus @error('name') is-invalid @enderror"
-                                       placeholder="Masukkan nama produk" required>
-                                @error('name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                <!-- Informasi Dasar -->
+                <div class="card section-card mb-4 border-0 shadow-sm card-hover animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="card-header bg-gradient-primary text-white py-3 rounded-top-4">
+                        <h6 class="mb-0 d-flex align-items-center gap-2">
+                            <iconify-icon icon="mdi:information-outline" class="animate-pulse-slow"></iconify-icon>
+                            Informasi Dasar
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            <div class="col-md-6 animate-fade-in-left">
+                                <label class="form-label fw-semibold">Nama Produk <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-focus">
+                                    <span class="input-group-text bg-light">
+                                        <iconify-icon icon="mdi:tag" class="text-primary"></iconify-icon>
+                                    </span>
+                                    <input type="text" name="name" value="{{ old('name') }}" class="form-control form-control-focus @error('name') is-invalid @enderror" placeholder="Masukkan nama produk" required>
+                                    @error('name')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="col-md-6 animate-fade-in-right" style="animation-delay: 0.4s;">
-                            <label class="form-label fw-semibold">Harga <span class="text-danger">*</span></label>
-                            <div class="input-group input-group-focus">
-                                <span class="input-group-text bg-light">
-                                    <iconify-icon icon="mdi:currency-usd" width="18" height="18" class="text-primary"></iconify-icon>
-                                </span>
-                                <input type="number" name="price"
-                                       value="{{ old('price') }}"
-                                       class="form-control form-control-focus @error('price') is-invalid @enderror"
-                                       placeholder="Contoh: 150000" required>
-                                @error('price')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                            <div class="col-md-6 animate-fade-in-right">
+                                <label class="form-label fw-semibold">Harga <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-focus">
+                                    <span class="input-group-text bg-light">
+                                        <iconify-icon icon="mdi:currency-usd" class="text-primary"></iconify-icon>
+                                    </span>
+                                    <input type="number" name="price" value="{{ old('price') }}" class="form-control form-control-focus @error('price') is-invalid @enderror" placeholder="Contoh: 150000" required>
+                                    @error('price')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="col-12 animate-fade-in-up" style="animation-delay: 0.5s;">
-                            <label class="form-label fw-semibold">Deskripsi</label>
-                            <div class="input-group input-group-focus">
-                                <span class="input-group-text bg-light align-items-start" style="padding-top: 12px;">
-                                    <iconify-icon icon="mdi:text-box" width="18" height="18" class="text-primary"></iconify-icon>
-                                </span>
-                                <textarea name="description" rows="3"
-                                          class="form-control form-control-focus @error('description') is-invalid @enderror"
-                                          placeholder="Tulis deskripsi produk...">{{ old('description') }}</textarea>
+                            <div class="col-12 animate-fade-in-up">
+                                <label class="form-label fw-semibold">Deskripsi</label>
+                                <textarea name="description" rows="3" class="form-control form-control-focus @error('description') is-invalid @enderror" placeholder="Tulis deskripsi produk...">{{ old('description') }}</textarea>
                                 @error('description')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -83,24 +56,19 @@
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Kategori & Submitter -->
-            <div class="card mb-4 border-0 shadow-sm card-hover animate-fade-in-up" style="animation-delay: 0.6s;">
-                <div class="card-header bg-gradient-primary text-white py-3">
-                    <h6 class="mb-0 d-flex align-items-center gap-2">
-                        <iconify-icon icon="mdi:account-group" class="animate-pulse-slow"></iconify-icon>
-                        Kategori & Submitter
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-6 animate-fade-in-left" style="animation-delay: 0.7s;">
-                            <label class="form-label fw-semibold">Role Submitter <span class="text-danger">*</span></label>
-                            <div class="input-group input-group-focus">
-                                <span class="input-group-text bg-light">
-                                    <iconify-icon icon="mdi:shield-account" width="18" height="18" class="text-primary"></iconify-icon>
-                                </span>
+                <!-- Kategori & Submitter -->
+                <div class="card section-card mb-4 border-0 shadow-sm card-hover animate-fade-in-up" style="animation-delay: 0.4s;">
+                    <div class="card-header bg-gradient-primary text-white py-3 rounded-top-4">
+                        <h6 class="mb-0 d-flex align-items-center gap-2">
+                            <iconify-icon icon="mdi:account-group" class="animate-pulse-slow"></iconify-icon>
+                            Kategori & Submitter
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Role Submitter <span class="text-danger">*</span></label>
                                 <select name="role" class="form-select form-select-focus @error('role') is-invalid @enderror" required>
                                     <option value="">-- Pilih Role --</option>
                                     <option value="traveler" {{ old('role') == 'traveler' ? 'selected' : '' }}>Traveler</option>
@@ -109,29 +77,12 @@
                                 @error('role')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-                            </div>
 
-                            <small class="text-muted d-block mt-2">Nama pengguna baru:</small>
-                            <div class="input-group input-group-focus mt-1">
-                                <span class="input-group-text bg-light">
-                                    <iconify-icon icon="mdi:account-plus" width="18" height="18" class="text-primary"></iconify-icon>
-                                </span>
-                                <input type="text" name="new_submitter_name" 
-                                       class="form-control form-control-focus @error('new_submitter_name') is-invalid @enderror"
-                                       placeholder="Masukkan nama pengguna baru" 
-                                       value="{{ old('new_submitter_name') }}">
-                                @error('new_submitter_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <small class="text-muted d-block mt-3">Nama pemilik:</small>
+                                <input type="text" name="new_submitter_name" value="{{ old('new_submitter_name') }}" class="form-control form-control-focus mt-1 @error('new_submitter_name') is-invalid @enderror" placeholder="Masukkan nama pemilik">
                             </div>
-                        </div>
-
-                        <div class="col-md-6 animate-fade-in-right" style="animation-delay: 0.8s;">
-                            <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
-                            <div class="input-group input-group-focus">
-                                <span class="input-group-text bg-light">
-                                    <iconify-icon icon="mdi:folder-open" width="18" height="18" class="text-primary"></iconify-icon>
-                                </span>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
                                 <select name="category_id" class="form-select form-select-focus @error('category_id') is-invalid @enderror" required>
                                     <option value="">-- Pilih Kategori --</option>
                                     @foreach($categories as $category)
@@ -140,236 +91,91 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('category_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Media -->
-            <div class="card mb-4 border-0 shadow-sm card-hover animate-fade-in-up" style="animation-delay: 0.9s;">
-                <div class="card-header bg-gradient-primary text-white py-3">
-                    <h6 class="mb-0 d-flex align-items-center gap-2">
-                        <iconify-icon icon="mdi:image" class="animate-pulse-slow"></iconify-icon>
-                        Media Produk
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-12 animate-fade-in-up" style="animation-delay: 1.0s;">
-                            <label class="form-label fw-semibold">Foto Produk</label>
-                            <div class="input-group input-group-focus">
-                                <span class="input-group-text bg-light">
-                                    <iconify-icon icon="mdi:camera" width="18" height="18" class="text-primary"></iconify-icon>
-                                </span>
-                                <input type="file" name="image"
-                                       class="form-control form-control-focus @error('image') is-invalid @enderror"
-                                       accept="image/*" onchange="previewImage(event)">
-                                @error('image')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            
-                            <div class="mt-3 text-center">
-                                <img id="preview" 
-                                     src="{{ asset('images/no-image.png') }}"
-                                     alt="Preview"
-                                     class="preview-img rounded shadow-sm border animate-fade-in"
-                                     style="display:none;">
-                            </div>
-                        </div>
+                <!-- Media -->
+                <div class="card section-card mb-4 border-0 shadow-sm card-hover animate-fade-in-up" style="animation-delay: 0.6s;">
+                    <div class="card-header bg-gradient-primary text-white py-3 rounded-top-4">
+                        <h6 class="mb-0 d-flex align-items-center gap-2">
+                            <iconify-icon icon="mdi:image" class="animate-pulse-slow"></iconify-icon>
+                            Media Produk
+                        </h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <label class="form-label fw-semibold d-block text-start">Foto Produk</label>
+                        <input type="file" name="image" class="form-control form-control-focus @error('image') is-invalid @enderror" accept="image/*" onchange="previewImage(event)">
+                        <img id="preview" src="{{ asset('images/no-image.png') }}" alt="Preview" class="preview-img mt-4 rounded shadow-sm border" style="display:none;">
                     </div>
                 </div>
-            </div>
 
-            <!-- Tombol Aksi -->
-            <div class="d-flex justify-content-between align-items-center mt-4 animate-fade-in-up" style="animation-delay: 1.1s;">
-                <a href="{{ route('superadmin.products.index') }}" 
-                   class="btn btn-light border px-3 btn-hover-scale">
-                    <iconify-icon icon="mdi:close-circle" class="me-1"></iconify-icon>
-                    Batal
-                </a>
-                <button type="submit" class="btn btn-primary px-4 btn-hover-scale" id="submitBtn">
-                    <iconify-icon icon="mdi:content-save-outline" class="me-1"></iconify-icon>
-                    <span id="submitText">Simpan Produk</span>
-                </button>
-            </div>
-        </form>
+                <!-- Tombol Aksi -->
+                <div class="d-flex justify-content-between align-items-center mt-4 animate-fade-in-up" style="animation-delay: 0.8s;">
+                    <a href="{{ route('superadmin.products.index') }}" 
+                    class="btn btn-secondary d-inline-flex align-items-center gap-2 btn-hover-scale">
+                        <iconify-icon icon="mdi:close-circle" width="18" height="18"></iconify-icon>
+                        Batal
+                    </a>
+                    <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2 btn-hover-scale" id="submitBtn">
+                        <iconify-icon icon="mdi:content-save-edit-outline" width="18" height="18"></iconify-icon>
+                        <span id="submitText">Update Produk</span>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
 @push('styles')
 <style>
-    /* Animasi Fade In Up */
-    .animate-fade-in-up {
-        opacity: 0;
-        transform: translateY(20px);
-        animation: fadeInUp 0.6s ease forwards;
+    .glass-card {
+        background: rgba(255,255,255,0.75);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0,0,0,0.05);
     }
-    
-    @keyframes fadeInUp {
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    [data-bs-theme="dark"] .glass-card {
+        background: rgba(30,30,30,0.65);
+        border: 1px solid rgba(255,255,255,0.05);
     }
-    
-    /* Animasi Fade In */
-    .animate-fade-in {
-        opacity: 0;
-        animation: fadeIn 0.6s ease forwards;
+
+    [data-bs-theme="dark"] .bg-gradient-primary {
+        background: linear-gradient(135deg,#312e81,#1e3a8a);
     }
-    
-    @keyframes fadeIn {
-        to {
-            opacity: 1;
-        }
+    [data-bs-theme="light"] .bg-gradient-primary {
+        background: linear-gradient(135deg,#4f46e5,#7c3aed);
     }
-    
-    /* Animasi Fade In Left */
-    .animate-fade-in-left {
-        opacity: 0;
-        transform: translateX(-20px);
-        animation: fadeInLeft 0.5s ease forwards;
-    }
-    
-    @keyframes fadeInLeft {
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-    
-    /* Animasi Fade In Right */
-    .animate-fade-in-right {
-        opacity: 0;
-        transform: translateX(20px);
-        animation: fadeInRight 0.5s ease forwards;
-    }
-    
-    @keyframes fadeInRight {
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-    
-    /* Animasi Pulse Slow */
-    .animate-pulse-slow {
-        animation: pulse 2s infinite;
-    }
-    
-    @keyframes pulse {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.1); }
-        100% { transform: scale(1); }
-    }
-    
-    /* Gradien Header */
-    .bg-gradient-primary {
-        background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
-    }
-    
-    /* Efek Hover pada Kartu */
-    .card-hover {
-        transition: all 0.3s ease;
-    }
-    
-    .card-hover:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
-    }
-    
-    /* Efek Hover pada Tombol */
-    .btn-hover-scale {
+
+    .btn-hover-scale:hover {
+        transform: scale(1.04);
         transition: all 0.2s ease;
     }
-    
-    .btn-hover-scale:hover {
-        transform: scale(1.05);
-    }
-    
-    /* Efek Focus pada Input */
-    .input-group-focus .form-control:focus,
-    .input-group-focus .form-select:focus,
-    .input-group-focus textarea:focus {
-        border-color: #4f46e5;
-        box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.25);
-    }
-    
-    /* Preview Gambar */
+
     .preview-img {
-        max-height: 200px;
-        width: auto;
-        object-fit: cover;
-        transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.5s ease;
+        max-height: 220px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
-    
     .preview-img:hover {
         transform: scale(1.05);
         box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-    }
-    
-    /* Loading Spinner */
-    .spinner {
-        display: inline-block;
-        width: 1rem;
-        height: 1rem;
-        border: 2px solid rgba(255,255,255,0.3);
-        border-radius: 50%;
-        border-top-color: #fff;
-        animation: spin 1s ease-in-out infinite;
-    }
-    
-    @keyframes spin {
-        to { transform: rotate(360deg); }
     }
 </style>
 @endpush
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Form validation
-        const forms = document.querySelectorAll('.needs-validation');
-        Array.from(forms).forEach(form => {
-            form.addEventListener('submit', event => {
-                if (!form.checkValidity()) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                } else {
-                    // Tampilkan loading saat submit
-                    const submitBtn = document.getElementById('submitBtn');
-                    const submitText = document.getElementById('submitText');
-                    
-                    // Disable button dan tampilkan loading
-                    submitBtn.disabled = true;
-                    submitText.innerHTML = '<span class="spinner me-2"></span> Menyimpan...';
-                }
-                form.classList.add('was-validated');
-            }, false);
-        });
-    });
-
-    // Preview gambar dengan animasi
-    function previewImage(event) {
-        const reader = new FileReader();
-        reader.onload = function(){
-            const output = document.getElementById('preview');
-            output.style.opacity = '0';
-            output.src = reader.result;
-            output.style.display = 'block';
-            
-            // Animasi fade in
-            setTimeout(() => {
-                output.style.opacity = '1';
-            }, 100);
-        };
-        reader.readAsDataURL(event.target.files[0]);
-    }
+function previewImage(event) {
+    const reader = new FileReader();
+    reader.onload = function(){
+        const output = document.getElementById('preview');
+        output.src = reader.result;
+        output.style.display = 'block';
+        output.style.opacity = '0';
+        setTimeout(() => output.style.opacity = '1', 100);
+    };
+    reader.readAsDataURL(event.target.files[0]);
+}
 </script>
 @endpush
 @endsection
